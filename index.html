@@ -2958,52 +2958,7 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   }
   table(['Город', 'Полное название вуза (сокращение)', 'Направления — программ', 'Всего'], overview, [2, 5, 3, 1]);
 
-  heading(2, '1.2. Бюджетные и платные места по конкурсам');
-  paragraph('Каждая строка относится к отдельному конкурсу. Если несколько образовательных программ делят места, они перечислены вместе. Места не суммируются по вузу и не повторяются как отдельные наборы.');
-  const contestRowsFor = track => {
-    const contests = new Map();
-    for (const row of rows) {
-      const descriptor = row.competition?.[track];
-      const key = descriptor?.id ? JSON.stringify([row.city, row.fields[0], track, descriptor.id]) :
-        JSON.stringify([row.city, row.fields[0], track, row.cartId]);
-      if (!contests.has(key)) contests.set(key, {first: row, track, descriptor,
-        selected: [], all: [], uncertain: false});
-      const contest = contests.get(key);
-      contest.selected.push(row);
-      contest.uncertain ||= uncertain(row, track);
-    }
-    for (const contest of contests.values()) {
-      const {first, descriptor} = contest;
-      contest.all = descriptor?.id ? sourceRows.filter(member => member.city === first.city &&
-        member.fields[0] === first.fields[0] && member.competition?.[track]?.id === descriptor.id) : [first];
-    }
-    return [...contests.values()].sort((a,b) => compare(a.first.fields[0], b.first.fields[0]) ||
-      compare(directionCodes(a.first).join(','), directionCodes(b.first).join(',')) ||
-      compare(displayProgramTitle(a.first),displayProgramTitle(b.first)));
-  };
-  for (const track of ['budget','paid']) {
-    boldParagraph(track === 'budget' ? 'Бюджетные конкурсы' : 'Платные конкурсы');
-    const contestData = contestRowsFor(track);
-    const contestTable = contestData.map(contest => {
-      const {first, all, selected, uncertain: isUncertain} = contest;
-      const values = unique(all.map(member => cleanPlace(member.competition?.[track]?.count ??
-        member.fields[track === 'budget' ? 8 : 9])));
-      const placeText = values.length === 1 ? (track === 'budget' ? budgetValue(values[0]) : plainPlace(values[0])) :
-        'Расхождение: ' + values.join(' / ');
-      const label = unique(all.flatMap(directionLabels)).join('; ');
-      const nameList = all.map(member => (selected.some(item => item.cartId === member.cartId) ? '✓ ' : '○ ') +
-        directionCodes(member).join(', ') + ' ' + displayProgramTitle(member));
-      const status = isUncertain ? 'Неоднозначная структура конкурса — проверить' :
-        selected.length + ' из ' + all.length + ' программ выбрано';
-      return [first.fields[0], label || directionCodes(first).join(', '), nameList.join('\n'),
-        placeText + '\n' + status];
-    });
-    table(['Вуз','Направление / конкурс','Образовательные программы (✓ — выбрано)','Места 2026'],
-      contestTable,[2,3,5,2]);
-  }
-  paragraph('В бюджетной дроби первое число — всего бюджетных мест, второе — места общего конкурса. При расхождениях в подборках показываются исходные варианты, без их сложения.', 'muted');
-
-  heading(2, '1.3. Сравнение проходных баллов за 2026 год');
+  heading(2, '1.2. Сравнение проходных баллов за 2026 год');
   const passingRangeRows = [];
   for (const school of schools.values()) {
     const values = {budget: [], paid: []};
@@ -3029,42 +2984,6 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   table(['Вуз', 'Бюджет — диапазон баллов', 'Платное — диапазон баллов'], passingRangeRows, [5, 2, 2]);
   paragraph('Диапазоны — минимальный и максимальный проходной балл 2026 года среди выбранных программ каждого вуза. При одном известном значении показан один балл. Отсутствующие и противоречивые данные не включены в расчёт; «Нет данных» означает, что подтверждённых значений нет.', 'muted');
 
-  heading(2, '1.4. Сравнение минимальных баллов');
-  const minimumRows = rows.map(row => {
-    const minimum = minimumSummary(row.fields[11]);
-    const budget = minimum.budget !== '—' ? minimum.budget : minimum.common;
-    const paid = minimum.paid !== '—' ? minimum.paid : minimum.common;
-    if (budget === paid) return [row.fields[0], directionCodes(row).join(', '),
-      displayProgramTitle(row), {text:budget,colSpan:2}];
-    return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), budget, paid];
-  });
-  // Merge identical minimum requirements vertically, independently in budget and
-  // paid columns. Never merge across universities; mixed horizontal spans stop a run.
-  // Preserve the existing horizontal merge when budget and paid are identical.
-  const minimumCellText = cell => String(cell && typeof cell === 'object' ? cell.mergeValue ?? cell.text ?? '' : cell ?? '').trim();
-  const minimumCellSpan = cell => cell && typeof cell === 'object' && cell.colSpan === 2 ? 2 : 1;
-  for (let i = 0; i < minimumRows.length; i++) {
-    const current = minimumRows[i];
-    const previous = i ? minimumRows[i - 1] : null;
-    if (!previous || current[0] !== previous[0]) continue;
-    const joined = minimumCellSpan(current[3]) === 2;
-    const previousJoined = minimumCellSpan(previous[3]) === 2;
-    if (joined && previousJoined && minimumCellText(current[3]) !== '—' &&
-        minimumCellText(current[3]) === minimumCellText(previous[3])) {
-      if (!previous[3].vMerge) previous[3] = {...previous[3],vMerge:'restart'};
-      current[3] = {text:'',mergeValue:minimumCellText(previous[3]),colSpan:2,vMerge:'continue'};
-    } else if (!joined && !previousJoined) {
-      for (const column of [3,4]) {
-        const value = minimumCellText(current[column]);
-        if (!value || value === '—' || value !== minimumCellText(previous[column])) continue;
-        if (!(previous[column] && typeof previous[column] === 'object' && previous[column].vMerge))
-          previous[column] = {text:value,vMerge:'restart'};
-        current[column] = {text:'',mergeValue:value,vMerge:'continue'};
-      }
-    }
-  }
-  table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], minimumRows, [2, 2, 4, 3, 3]);
-  paragraph('Сокращения: Мат. — профильная математика; Рус. — русский; Инф. — информатика; Физ. — физика; Общ. — обществознание; Ист. — история; Ин. яз. — иностранный язык.', 'muted');
   heading(1, '2. Обзор каждой выбранной программы');
   let programNumber = 0;
   for (const [key, school] of schools) {
@@ -3137,6 +3056,90 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
       }
     }
   }
+
+  heading(1, '3. Бюджетные и платные места по конкурсам');
+  paragraph('Каждая строка относится к отдельному конкурсу. Если несколько образовательных программ делят места, они перечислены вместе. Места не суммируются по вузу и не повторяются как отдельные наборы.');
+  const contestRowsFor = track => {
+    const contests = new Map();
+    for (const row of rows) {
+      const descriptor = row.competition?.[track];
+      const key = descriptor?.id ? JSON.stringify([row.city, row.fields[0], track, descriptor.id]) :
+        JSON.stringify([row.city, row.fields[0], track, row.cartId]);
+      if (!contests.has(key)) contests.set(key, {first: row, track, descriptor,
+        selected: [], all: [], uncertain: false});
+      const contest = contests.get(key);
+      contest.selected.push(row);
+      contest.uncertain ||= uncertain(row, track);
+    }
+    for (const contest of contests.values()) {
+      const {first, descriptor} = contest;
+      contest.all = descriptor?.id ? sourceRows.filter(member => member.city === first.city &&
+        member.fields[0] === first.fields[0] && member.competition?.[track]?.id === descriptor.id) : [first];
+    }
+    return [...contests.values()].sort((a,b) => compare(a.first.fields[0], b.first.fields[0]) ||
+      compare(directionCodes(a.first).join(','), directionCodes(b.first).join(',')) ||
+      compare(displayProgramTitle(a.first),displayProgramTitle(b.first)));
+  };
+  for (const track of ['budget','paid']) {
+    boldParagraph(track === 'budget' ? 'Бюджетные конкурсы' : 'Платные конкурсы');
+    const contestData = contestRowsFor(track);
+    const contestTable = contestData.map(contest => {
+      const {first, all, selected, uncertain: isUncertain} = contest;
+      const values = unique(all.map(member => cleanPlace(member.competition?.[track]?.count ??
+        member.fields[track === 'budget' ? 8 : 9])));
+      const placeText = values.length === 1 ? (track === 'budget' ? budgetValue(values[0]) : plainPlace(values[0])) :
+        'Расхождение: ' + values.join(' / ');
+      const label = unique(all.flatMap(directionLabels)).join('; ');
+      const nameList = all.map(member => (selected.some(item => item.cartId === member.cartId) ? '✓ ' : '○ ') +
+        directionCodes(member).join(', ') + ' ' + displayProgramTitle(member));
+      const status = isUncertain ? 'Неоднозначная структура конкурса — проверить' :
+        selected.length + ' из ' + all.length + ' программ выбрано';
+      return [first.fields[0], label || directionCodes(first).join(', '), nameList.join('\n'),
+        placeText + '\n' + status];
+    });
+    table(['Вуз','Направление / конкурс','Образовательные программы (✓ — выбрано)','Места 2026'],
+      contestTable,[2,3,5,2]);
+  }
+  paragraph('В бюджетной дроби первое число — всего бюджетных мест, второе — места общего конкурса. При расхождениях в подборках показываются исходные варианты, без их сложения.', 'muted');
+
+
+  heading(1, '4. Сравнение минимальных баллов');
+  const minimumRows = rows.map(row => {
+    const minimum = minimumSummary(row.fields[11]);
+    const budget = minimum.budget !== '—' ? minimum.budget : minimum.common;
+    const paid = minimum.paid !== '—' ? minimum.paid : minimum.common;
+    if (budget === paid) return [row.fields[0], directionCodes(row).join(', '),
+      displayProgramTitle(row), {text:budget,colSpan:2}];
+    return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), budget, paid];
+  });
+  // Merge identical minimum requirements vertically, independently in budget and
+  // paid columns. Never merge across universities; mixed horizontal spans stop a run.
+  // Preserve the existing horizontal merge when budget and paid are identical.
+  const minimumCellText = cell => String(cell && typeof cell === 'object' ? cell.mergeValue ?? cell.text ?? '' : cell ?? '').trim();
+  const minimumCellSpan = cell => cell && typeof cell === 'object' && cell.colSpan === 2 ? 2 : 1;
+  for (let i = 0; i < minimumRows.length; i++) {
+    const current = minimumRows[i];
+    const previous = i ? minimumRows[i - 1] : null;
+    if (!previous || current[0] !== previous[0]) continue;
+    const joined = minimumCellSpan(current[3]) === 2;
+    const previousJoined = minimumCellSpan(previous[3]) === 2;
+    if (joined && previousJoined && minimumCellText(current[3]) !== '—' &&
+        minimumCellText(current[3]) === minimumCellText(previous[3])) {
+      if (!previous[3].vMerge) previous[3] = {...previous[3],vMerge:'restart'};
+      current[3] = {text:'',mergeValue:minimumCellText(previous[3]),colSpan:2,vMerge:'continue'};
+    } else if (!joined && !previousJoined) {
+      for (const column of [3,4]) {
+        const value = minimumCellText(current[column]);
+        if (!value || value === '—' || value !== minimumCellText(previous[column])) continue;
+        if (!(previous[column] && typeof previous[column] === 'object' && previous[column].vMerge))
+          previous[column] = {text:value,vMerge:'restart'};
+        current[column] = {text:'',mergeValue:value,vMerge:'continue'};
+      }
+    }
+  }
+  table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], minimumRows, [2, 2, 4, 3, 3]);
+  paragraph('Сокращения: Мат. — профильная математика; Рус. — русский; Инф. — информатика; Физ. — физика; Общ. — обществознание; Ист. — история; Ин. яз. — иностранный язык.', 'muted');
+
   return {blocks};
 }
 
