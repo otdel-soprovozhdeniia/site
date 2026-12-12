@@ -2790,7 +2790,7 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   const referenceFor = (row, track) => pools.get(poolKey(row, track));
   const fundingText = (row, track) => {
     const pool = referenceFor(row, track);
-    if (pool && !uncertain(row, track)) return 'Общие места — группа ' + pool.label + '; см. раздел «Общие конкурсные группы».';
+    if (pool && !uncertain(row, track)) return (pool.track === 'budget' ? budgetValue([...pool.values][0]) : plainPlace([...pool.values][0])) + ' — общие места на ' + pool.memberIds.size + ' программ(ы) конкурса.';
     const value = track === 'budget' ? budgetValue(row.fields[8]) : plainPlace(row.fields[9]);
     if (uncertain(row, track)) return value + '. Конкурс нужно уточнить: в подборках есть расхождения.';
     if (noPlaces(row.fields[track === 'budget' ? 8 : 9])) return value + ' — набора нет.';
@@ -2828,45 +2828,53 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
     });
     table(['Год', 'Баллы и примечания'], values, [1, 5]);
   };
-  const showMinimums = value => {
-    boldParagraph('Минимальные баллы');
-    if (!meaningful(value)) { paragraph('Нет подтверждённых данных в каталоге.'); return; }
+  const minimumSummary = value => {
+    if (!meaningful(value)) return {common: '—', budget: '—', paid: '—'};
     const events = typeof parseMinimumText === 'function' ? parseMinimumText(value) : [];
-    if (!events.some(event => event.type === 'score')) { paragraph(value); return; }
-    const names = {common: 'Общие условия', budget: 'Бюджет', paid: 'Платное'};
-    let scoreRows = [];
-    let activeSection = null;
-    let nextScoreIsDvi = false;
-    const flushScores = () => {
-      if (!scoreRows.length) return;
-      boldParagraph(names[activeSection] || 'По каталогу');
-      table(['Предмет или испытание', 'Минимум'], scoreRows, [5, 1]);
-      scoreRows = [];
-    };
+    const sections = {common: [], budget: [], paid: []};
+    const labels = {'М': 'Мат.', 'Р': 'Рус.', 'И': 'Инф.', 'Инф': 'Инф.', 'Ф': 'Физ.',
+      'Х': 'Хим.', 'Б': 'Био.', 'О': 'Общ.', 'ИСТ': 'Ист.', 'Ист': 'Ист.',
+      'Л': 'Лит.', 'ИЯ': 'Ин. яз.', 'Г': 'Геог.'};
     for (const event of events) {
-      if (event.type === 'score') {
-        if (activeSection !== event.section) {
-          flushScores();
-          activeSection = event.section;
-        }
-        const label = nextScoreIsDvi && !/ДВИ/i.test(event.label) ? event.label + ' (ДВИ)' : event.label;
-        scoreRows.push([label, String(event.score)]);
-        nextScoreIsDvi = false;
-      }
-      if (event.type === 'section') {
-        if (activeSection !== event.section) flushScores();
-        activeSection = event.section;
-        nextScoreIsDvi = false;
-      }
-      if (event.type === 'note' && meaningful(event.text)) {
-        flushScores();
-        activeSection = event.section;
-        nextScoreIsDvi = /^ДВИ\s*[:—–-]?\s*$/i.test(text(event.text));
-        if (nextScoreIsDvi) boldParagraph('Дополнительное вступительное испытание (ДВИ)');
-        else paragraph((names[event.section] || 'По каталогу') + ': ' + event.text);
-      }
+      if (event.type !== 'score') continue;
+      const section = event.section in sections ? event.section : 'common';
+      const token = text(event.label).replace(/[.\s]/g, '');
+      const label = labels[token] || text(event.label);
+      const item = label + ' ' + event.score;
+      if (!sections[section].includes(item)) sections[section].push(item);
     }
-    flushScores();
+    if (!Object.values(sections).some(items => items.length)) return {common: text(value), budget: '—', paid: '—'};
+    return Object.fromEntries(Object.entries(sections).map(([key, items]) => [key, items.join(' · ') || '—']));
+  };
+  const showMinimums = value => {
+    const mins = minimumSummary(value);
+    boldParagraph('Минимальные баллы ЕГЭ');
+    if (mins.common !== '—') paragraph(mins.common);
+    if (mins.budget !== '—' || mins.paid !== '—') {
+      table(['Бюджет', 'Платное'], [[mins.budget, mins.paid]], [1, 1]);
+    } else if (mins.common === '—') paragraph('Нет данных в каталоге.');
+  };
+  // The comparison needs admission thresholds for the last completed campaign,
+  // not a mixture of historical years or entrance-test minimums.
+  const passingFor2026 = row => {
+    const raw = text(row.city === 'moscow' && meaningful(row.rawMoscow?.[7]) ? row.rawMoscow[7] : row.fields[12]);
+    const out = {budget: '—', paid: '—'};
+    for (const [track, word] of [['budget', /(?:бюджет|бюд\.?)/i], ['paid', /(?:платн(?:ое|ый|ая)|коммер\.?|контракт)/i]]) {
+      const parts = raw.split(/\n+/).flatMap(part => part.split(/(?=\b(?:Бюджет|Бюд\.?|Платное|Коммер\.?|Контракт)\b)/i));
+      const found = parts.filter(piece => word.test(piece)).map(piece => {
+        const m = piece.match(/(?:[-–—:]\s*)(\d{2,3})(?!\d)/);
+        return m ? Number(m[1]) : null;
+      }).filter(Number.isFinite);
+      const uniqueNumbers = [...new Set(found)];
+      if (uniqueNumbers.length === 1) out[track] = String(uniqueNumbers[0]);
+      else if (uniqueNumbers.length > 1) out[track] = 'Разные значения';
+    }
+    return out;
+  };
+  const placeCount = (value, track) => {
+    const raw = cleanPlace(value);
+    const result = track === 'budget' ? raw.match(/^(\d+)(?:\/(\d+))?$/) : raw.match(/^(\d+)$/);
+    return result ? Number(result[1]) : null;
   };
   const showExams = row => {
     boldParagraph(row.scoreMaximum ? 'Обязательные испытания' : 'Экзамены по приоритету');
@@ -2913,7 +2921,7 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   };
 
   heading(0, 'Подборка программ для поступления');
-  paragraph('Приёмная кампания 2026. Сведения из каталога выбранных программ.');
+  paragraph('Приёмная кампания 2026. Данные по выбранным образовательным программам.');
   paragraph('Сформировано: ' + new Intl.DateTimeFormat('ru-RU', {timeZone: 'Europe/Moscow',
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}).format(date) + ' (московское время).', 'muted');
   if (!rows.length) {
@@ -2923,42 +2931,75 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   const schools = new Map();
   for (const row of rows) {
     const key = schoolKey(row);
-    if (!schools.has(key)) schools.set(key, {rows: [], name: row.fields[0], city: city(row)});
+    if (!schools.has(key)) schools.set(key, {rows: [], name: row.fields[0], city: city(row),
+      fullName: text(row.fields[17]) || text(row.fields[0])});
     schools.get(key).rows.push(row);
   }
   paragraph('Выбрано программ: ' + rows.length + '. Вузов: ' + schools.size + '.');
-  heading(1, 'Обзор по вузам');
+  heading(1, '1. Обзор по вузам');
+  heading(2, '1.1. Количество выбранных программ');
   const overview = [];
   for (const school of schools.values()) {
     const counts = new Map();
     for (const row of school.rows) for (const code of directionCodes(row)) counts.set(code, (counts.get(code) || 0) + 1);
-    overview.push([school.city, school.name, [...counts].sort(([a], [b]) => compare(a, b)).map(([code, count]) => code + ' — ' + count).join('\n'), String(school.rows.length)]);
+    const label = school.fullName.includes(school.name) ? school.fullName : school.fullName + ' (' + school.name + ')';
+    overview.push([school.city, label, [...counts].sort(([a], [b]) => compare(a, b)).map(([code, count]) => code + ' — ' + count).join('\n'), String(school.rows.length)]);
   }
-  table(['Город', 'Вуз', 'Коды — число выбранных программ', 'Всего программ'], overview, [2, 4, 4, 2]);
+  table(['Город', 'Полное название вуза (сокращение)', 'Направления — программ', 'Всего'], overview, [2, 5, 3, 1]);
 
-  if (pools.size) {
-    heading(1, 'Общие конкурсные группы');
-    paragraph('Бюджетные и платные места учитываются отдельно. Количество мест относится ко всему составу соответствующей группы; оно не умножается на число выбранных программ.');
-    for (const pool of pools.values()) {
-      heading(2, (pool.track === 'budget' ? 'Бюджетная группа ' : 'Платная группа ') + pool.label + ' — ' + pool.school);
-      const members = [...pool.memberIds].map(id => byId.get(id)).filter(Boolean);
-      const selectedMembers = members.filter(row => chosenIds.has(row.cartId));
-      const values = unique([...pool.values]);
-      const label = pool.track === 'budget' ? 'Бюджет 2026' : 'Платное 2026';
-      const value = values.length === 1 ? (pool.track === 'budget' ? budgetValue(values[0]) : plainPlace(values[0])) :
-        'В источниках приведены разные значения: ' + values.join('; ') + '. Число мест нужно уточнить.';
-      table(['Показатель', 'Сведения'], [[label, value], ['Город', pool.city],
-        ['Выбрано / всего программ в группе', selectedMembers.length + ' / ' + members.length]], [2, 5]);
-      paragraph('Состав группы; выбранные программы отмечены.');
-      for (const member of members) bullet((chosenIds.has(member.cartId) ? 'Выбрано: ' : 'Не выбрано, входит в общий конкурс: ') +
-        directionCodes(member).join(', ') + ' · ' + displayProgramTitle(member));
-      if (selectedMembers.length < members.length) paragraph('Места относятся ко всем ' + members.length +
-        ' программам группы. Подробные сведения ниже приведены для выбранных программ.', 'muted');
+  heading(2, '1.2. Бюджетные и платные места');
+  paragraph('Указаны места по конкурсным группам, представленным выбранными программами, а не все места университета. Общие места внутри одной конкурсной группы учитываются один раз. В бюджетной дроби первое число — всего бюджетных мест, второе — места общего конкурса.');
+  const placeOverview = [];
+  for (const school of schools.values()) {
+    const totals = {};
+    for (const track of ['budget','paid']) {
+      let sum = 0, generalSum = 0, slashCount = 0, unknown = 0;
+      const seen = new Set();
+      for (const row of school.rows) {
+        const descriptor = row.competition?.[track];
+        const shared = descriptor?.shared && descriptor?.id && !uncertain(row, track);
+        const key = shared ? poolKey(row, track) : row.cartId + ':' + track;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const source = shared ? sourceRows.filter(member => member.city === row.city && member.fields[0] === row.fields[0] && member.competition?.[track]?.id === descriptor.id) : [row];
+        const values = unique(source.map(member => cleanPlace(member.competition?.[track]?.count ?? member.fields[track === 'budget' ? 8 : 9])));
+        const n = values.length === 1 ? placeCount(values[0], track) : null;
+        if (n === null) unknown++;
+        else {
+          sum += n;
+          if (track === 'budget') {
+            const parts = values[0].match(/^(\d+)\/(\d+)$/);
+            if (parts) {generalSum += Number(parts[2]); slashCount++;}
+            else generalSum += n;
+          }
+        }
+      }
+      totals[track] = String(sum) + (track === 'budget' && slashCount ? '/' + generalSum : '') +
+        (unknown ? ' + ' + unknown + ' групп(ы) без точного подсчёта' : '');
     }
+    placeOverview.push([school.name, totals.budget, totals.paid]);
   }
+  table(['Вуз', 'Бюджетных мест 2026', 'Платных мест 2026'], placeOverview, [3, 2, 2]);
+  paragraph('Если состав конкурса или число мест в подборках расходится, его необходимо уточнить в приёмной комиссии. Неподтверждённые места не добавляются к подсчитанной сумме.', 'muted');
 
-  blocks.push({type: 'pageBreak'});
-  heading(1, 'Подробные сведения о выбранных программах');
+  heading(2, '1.3. Сравнение проходных баллов за 2026 год');
+  const comparisonRows = rows.map(row => {
+    const passing = passingFor2026(row);
+    return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), passing.budget, passing.paid];
+  }).sort((a,b) => compare(a[0], b[0]) || compare(a[2], b[2]));
+  table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], comparisonRows, [2, 2, 5, 1, 1]);
+  paragraph('«—» означает, что однозначного проходного балла за 2026 год нет в каталоге. Баллы разных типов конкурса и разных лет не подменяют друг друга.', 'muted');
+
+  heading(2, '1.4. Сравнение минимальных баллов');
+  const minimumRows = rows.map(row => {
+    const minimum = minimumSummary(row.fields[11]);
+    const budget = minimum.budget !== '—' ? minimum.budget : minimum.common;
+    const paid = minimum.paid !== '—' ? minimum.paid : minimum.common;
+    return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), budget, paid];
+  });
+  table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], minimumRows, [2, 2, 4, 3, 3]);
+  paragraph('Сокращения: Мат. — профильная математика; Рус. — русский; Инф. — информатика; Физ. — физика; Общ. — обществознание; Ист. — история; Ин. яз. — иностранный язык.', 'muted');
+  heading(1, '2. Обзор каждой выбранной программы');
   let programNumber = 0;
   for (const [key, school] of schools) {
     heading(1, school.city + ' — ' + school.name);
