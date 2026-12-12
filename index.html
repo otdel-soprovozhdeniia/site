@@ -3048,6 +3048,31 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
       displayProgramTitle(row), {text:budget,colSpan:2}];
     return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), budget, paid];
   });
+  // Merge identical minimum requirements vertically, independently in budget and
+  // paid columns. Never merge across universities; mixed horizontal spans stop a run.
+  // Preserve the existing horizontal merge when budget and paid are identical.
+  const minimumCellText = cell => String(cell && typeof cell === 'object' ? cell.mergeValue ?? cell.text ?? '' : cell ?? '').trim();
+  const minimumCellSpan = cell => cell && typeof cell === 'object' && cell.colSpan === 2 ? 2 : 1;
+  for (let i = 0; i < minimumRows.length; i++) {
+    const current = minimumRows[i];
+    const previous = i ? minimumRows[i - 1] : null;
+    if (!previous || current[0] !== previous[0]) continue;
+    const joined = minimumCellSpan(current[3]) === 2;
+    const previousJoined = minimumCellSpan(previous[3]) === 2;
+    if (joined && previousJoined && minimumCellText(current[3]) !== '—' &&
+        minimumCellText(current[3]) === minimumCellText(previous[3])) {
+      if (!previous[3].vMerge) previous[3] = {...previous[3],vMerge:'restart'};
+      current[3] = {text:'',mergeValue:minimumCellText(previous[3]),colSpan:2,vMerge:'continue'};
+    } else if (!joined && !previousJoined) {
+      for (const column of [3,4]) {
+        const value = minimumCellText(current[column]);
+        if (!value || value === '—' || value !== minimumCellText(previous[column])) continue;
+        if (!(previous[column] && typeof previous[column] === 'object' && previous[column].vMerge))
+          previous[column] = {text:value,vMerge:'restart'};
+        current[column] = {text:'',mergeValue:value,vMerge:'continue'};
+      }
+    }
+  }
   table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], minimumRows, [2, 2, 4, 3, 3]);
   paragraph('Сокращения: Мат. — профильная математика; Рус. — русский; Инф. — информатика; Физ. — физика; Общ. — обществознание; Ист. — история; Ин. яз. — иностранный язык.', 'muted');
   heading(1, '2. Обзор каждой выбранной программы');
@@ -3293,8 +3318,10 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
     const cell = (value, column, header) => {
       const span = Math.min(spanOf(value), count-column);
       const width = widths.slice(column,column+span).reduce((a,b)=>a+b,0);
+      const merge = value && typeof value === 'object' && ['restart','continue'].includes(value.vMerge)
+        ? '<w:vMerge w:val="' + value.vMerge + '"/>' : '';
       const properties = '<w:tcW w:w="' + width + '" w:type="dxa"/>' +
-        (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '') +
+        (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '') + merge +
         '<w:vAlign w:val="top"/>' + (header ? '<w:shd w:val="clear" w:color="auto" w:fill="F4F2EF"/>' : '');
       return '<w:tc><w:tcPr>' + properties + '</w:tcPr>' +
         paragraphXml(value ?? '', context, header ? 'TableHeader' : 'TableText') + '</w:tc>';
