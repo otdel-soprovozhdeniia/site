@@ -2871,6 +2871,11 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
     }
     return out;
   };
+  const numericPassing = value => /^\d{2,3}$/.test(text(value)) ? Number(text(value)) : null;
+  const passingChartBar = (value, maximum) => {
+    const width = maximum > 0 ? Math.max(4, Math.round(value / maximum * 24)) : 4;
+    return '█'.repeat(width) + ' ' + value;
+  };
   const placeCount = (value, track) => {
     const raw = cleanPlace(value);
     const result = track === 'budget' ? raw.match(/^(\d+)(?:\/(\d+))?$/) : raw.match(/^(\d+)$/);
@@ -2989,6 +2994,29 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   }).sort((a,b) => compare(a[0], b[0]) || compare(a[2], b[2]));
   table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], comparisonRows, [2, 2, 5, 1, 1]);
   paragraph('«—» означает, что однозначного проходного балла за 2026 год нет в каталоге. Баллы разных типов конкурса и разных лет не подменяют друг друга.', 'muted');
+
+  heading(2, '1.3.1. Диаграмма сравнения проходных баллов');
+  const passingChartItems = [];
+  const passingMissing = [];
+  for (const row of rows) {
+    const passing = passingFor2026(row);
+    const budgetScore = numericPassing(passing.budget);
+    const paidScore = numericPassing(passing.paid);
+    const labelBase = row.fields[0] + ' · ' + displayProgramTitle(row);
+    if (budgetScore !== null) passingChartItems.push({label: labelBase + ' — бюджет', value: budgetScore});
+    if (paidScore !== null) passingChartItems.push({label: labelBase + ' — платное', value: paidScore});
+    if (budgetScore === null && paidScore === null) passingMissing.push(row.fields[0] + ' · ' + displayProgramTitle(row));
+  }
+  if (passingChartItems.length) {
+    const maximumPassing = Math.max(...passingChartItems.map(item => item.value));
+    const chartRows = passingChartItems.sort((a, b) => b.value - a.value || compare(a.label, b.label))
+      .map(item => [item.label, {runs: [{text: passingChartBar(item.value, maximumPassing), bold: true}]}]);
+    table(['Программа', 'Диаграмма'], chartRows, [6, 4]);
+  } else paragraph('Для выбранных программ нет проходных баллов последнего года в каталоге.');
+  if (passingMissing.length) {
+    boldParagraph('Для следующих программ проходной балл последнего года отсутствует');
+    for (const label of passingMissing.sort(compare)) bullet(label);
+  }
 
   heading(2, '1.4. Сравнение минимальных баллов');
   const minimumRows = rows.map(row => {
