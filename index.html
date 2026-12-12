@@ -3004,40 +3004,30 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   paragraph('В бюджетной дроби первое число — всего бюджетных мест, второе — места общего конкурса. При расхождениях в подборках показываются исходные варианты, без их сложения.', 'muted');
 
   heading(2, '1.3. Сравнение проходных баллов за 2026 год');
-  const comparisonRows = rows.map(row => {
-    const passing = passingFor2026(row);
-    return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), passing.budget, passing.paid];
-  }).sort((a,b) => compare(a[0], b[0]) || compare(a[2], b[2]));
-  table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], comparisonRows, [2, 2, 5, 1, 1]);
-  paragraph('«—» означает, что однозначного проходного балла за 2026 год нет в каталоге. Баллы разных типов конкурса и разных лет не подменяют друг друга.', 'muted');
-
-  heading(2, '1.3.1. Диаграммы сравнения проходных баллов');
-  const unavailable = new Set();
-  for (const track of ['budget','paid']) {
-    boldParagraph(track === 'budget' ? 'Бюджет — проходные баллы 2026' : 'Платное — проходные баллы 2026');
-    const chartItems = [];
-    for (const row of rows) {
+  const passingRangeRows = [];
+  for (const school of schools.values()) {
+    const values = {budget: [], paid: []};
+    const unknown = {budget: 0, paid: 0};
+    for (const row of school.rows) {
       const passing = passingFor2026(row);
-      const raw = passing[track];
-      const value = /^\d{2,3}$/.test(raw) ? Number(raw) : null;
-      if (value !== null) chartItems.push({label: row.fields[0] + ' · ' + displayProgramTitle(row), value});
-      else unavailable.add(row.cartId + '|' + track);
+      for (const track of ['budget', 'paid']) {
+        const score = numericPassing(passing[track]);
+        if (score !== null) values[track].push(score);
+        else unknown[track]++;
+      }
     }
-    if (chartItems.length) {
-      const maximum = Math.max(...chartItems.map(item => item.value));
-      const tableRows = chartItems.sort((a,b) => b.value - a.value || compare(a.label,b.label))
-        .map(item => [item.label, {runs:[{text:'█'.repeat(Math.max(1,Math.round(item.value / maximum * 22))) + '  ' + item.value,bold:true}]}]);
-      table(['Образовательная программа', 'Баллы'], tableRows, [6,4]);
-    } else paragraph('Нет подтверждённых проходных баллов по данному типу поступления.');
+    const range = track => {
+      const scores = values[track];
+      if (!scores.length) return 'Нет данных';
+      const smallest = Math.min(...scores);
+      const largest = Math.max(...scores);
+      return smallest === largest ? String(smallest) : smallest + '–' + largest;
+    };
+    const fullName = school.fullName.includes(school.name) ? school.fullName : school.fullName + ' (' + school.name + ')';
+    passingRangeRows.push([fullName, range('budget'), range('paid')]);
   }
-  const missingPrograms = rows.filter(row => {
-    const passing = passingFor2026(row);
-    return !/^\d{2,3}$/.test(passing.budget) && !/^\d{2,3}$/.test(passing.paid);
-  });
-  if (missingPrograms.length) {
-    boldParagraph('Для следующих программ проходной балл последнего года отсутствует');
-    for (const row of missingPrograms) bullet(row.fields[0] + ' · ' + displayProgramTitle(row));
-  }
+  table(['Вуз', 'Бюджет — диапазон баллов', 'Платное — диапазон баллов'], passingRangeRows, [5, 2, 2]);
+  paragraph('Диапазоны — минимальный и максимальный проходной балл 2026 года среди выбранных программ каждого вуза. При одном известном значении показан один балл. Отсутствующие и противоречивые данные не включены в расчёт; «Нет данных» означает, что подтверждённых значений нет.', 'muted');
 
   heading(2, '1.4. Сравнение минимальных баллов');
   const minimumRows = rows.map(row => {
