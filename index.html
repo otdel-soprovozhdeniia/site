@@ -1066,7 +1066,14 @@ h1 span{color:var(--ink)}
 .program-search-stage .program-search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:9px}
 .program-search-stage .program-search-input-wrap{width:100%;min-width:0}
 #cart .cart-heading{flex-wrap:wrap;justify-content:space-between;align-items:center}
-#cart .cart-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-left:auto}
+#cart .cart-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-left:auto;max-width:100%}
+#cart .cart-export-name{flex:1 1 240px;min-width:0;max-width:340px}
+#cart .cart-export-name label{display:block;margin-bottom:6px;color:var(--ink);font-size:.8rem;font-weight:700;line-height:1.4}
+#cart .cart-filename-control{display:flex;align-items:center;min-height:46px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
+#cart-export-filename{width:100%;min-width:0;border:0;border-radius:0;background:transparent;color:var(--ink);padding:11px 12px;font:inherit;font-size:.85rem;line-height:1.45;box-shadow:none;outline:none}
+#cart-export-filename::placeholder{color:var(--muted);opacity:1}
+#cart-export-extension{flex:none;padding-right:12px;color:var(--muted);font-size:.8rem;line-height:1.45}
+#cart .cart-filename-control:focus-within{border-color:var(--brand-orange);outline:2px solid var(--brand-orange);outline-offset:3px}
 #cart-export-docx{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 17px;border:1px solid var(--ink);border-radius:13px;background:var(--ink);color:#fff;font:inherit;font-size:.85rem;font-weight:700;line-height:1.45;cursor:pointer;box-shadow:none}
 #cart-export-docx svg{width:19px;height:19px;flex:none}
 #cart-export-docx:disabled{opacity:.45;cursor:default}
@@ -1074,7 +1081,7 @@ h1 span{color:var(--ink)}
 #cart-export-status{margin:8px 0;color:var(--muted);font-size:.85rem;line-height:1.5}
 @media(hover:hover){#cart-export-docx:hover:not(:disabled){background:#423b35;border-color:#423b35}}
 @media(max-width:700px){.program-search-stage{margin-top:20px}}
-@media(max-width:600px){#cart .cart-actions{display:grid;grid-template-columns:1fr;width:100%;margin-left:0}#cart-export-docx,#cart .cart-actions #cart-clear{width:100%;justify-content:center}}
+@media(max-width:600px){#cart .cart-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin-left:0}#cart .cart-export-name{width:100%;max-width:none}#cart-export-docx,#cart .cart-actions #cart-clear{width:100%;justify-content:center}}
 @media(max-width:480px){.program-search-stage .program-search-controls{grid-template-columns:minmax(0,1fr);gap:8px}.program-search-stage #program-search-clear{justify-self:end;width:auto}}
 @media print{#cart .cart-actions,#cart-export-status{display:none}}
 </style>
@@ -1111,7 +1118,7 @@ h1 span{color:var(--ink)}
 <p>В поле «Сумма баллов для поступления» введите сумму за вступительные испытания и индивидуальные достижения (до 10 дополнительных баллов). При сумме 275 сайт покажет программы с известным проходным баллом за 2026 год до 275 включительно, начиная с самого высокого подходящего балла. Это ориентир для будущего поступления. В режиме «Только квоты» сайт сравнивает сумму с бюджетным баллом из карточки. Для конкретной квоты проходной балл может отличаться.</p><p>Чтобы посмотреть программы без ограничений по баллам, оставьте поля пустыми.</p></li>
 <li><strong>Задайте стоимость за год.</strong> Можно заполнить только поле «До». При лимите 400 000 ₽ в подборку войдут и программы за 400 000 ₽. Для Москвы, если известна цена одного семестра, фильтр оценивает стоимость года, умножая её на два.</li>
 <li><strong>Изучите карточки и соберите подборку.</strong> Сравните экзамены, места и стоимость. Откройте «Баллы и сведения о поступлении», перейдите к программе или учебному плану, если есть ссылка. Звёздочка у вуза отсылает к пояснению в карточке. Отметьте интересные программы галочками и откройте «Корзину». Выбранные программы останутся в ней при смене фильтров.</li>
-<li><strong>Сохраните подборку в Word.</strong> Нажмите «Скачать Word (.docx)» в корзине. В файл попадут выбранные программы со всеми сведениями и ссылками. Общие бюджетные и платные места будут указаны для соответствующих конкурсных групп.</li>
+<li><strong>Сохраните подборку в Word.</strong> В корзине можно вписать своё название файла, затем нажать «Скачать Word (.docx)». Если оставить название пустым, файл сохранится со стандартным названием и датой. В файл попадут выбранные программы со всеми сведениями и ссылками. Общие бюджетные и платные места будут указаны для соответствующих конкурсных групп.</li>
 </ol></dialog>
 <section class="wrap filter-stage" aria-labelledby="filters-heading">
 <div class="section-heading"><div><h2 id="filters-heading">Фильтры подбора</h2></div></div>
@@ -1203,7 +1210,7 @@ h1 span{color:var(--ink)}
 </main>
 <a id="cart-button" class="cart-button" href="#cart" aria-label="Корзина, выбрано программ: 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Корзина</span><span class="cart-limit">Максимум 5 вузов</span><strong id="cart-count">0</strong></a>
 <section id="cart" class="wrap results cart-section" aria-labelledby="cart-heading">
-<div class="cart-heading"><h2 id="cart-heading">Корзина</h2><div class="cart-actions"><button id="cart-export-docx" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 12v6m-3-3 3 3 3-3"/></svg><span>Скачать Word (.docx)</span></button><button id="cart-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/></svg><span>Очистить корзину</span></button></div></div>
+<div class="cart-heading"><h2 id="cart-heading">Корзина</h2><div class="cart-actions"><div class="cart-export-name"><label for="cart-export-filename">Название файла</label><div class="cart-filename-control"><input id="cart-export-filename" type="text" maxlength="120" autocomplete="off" placeholder="Например, Подборка для Анны" aria-describedby="cart-export-extension"><span id="cart-export-extension">.docx</span></div></div><button id="cart-export-docx" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 12v6m-3-3 3 3 3-3"/></svg><span>Скачать Word (.docx)</span></button><button id="cart-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/></svg><span>Очистить корзину</span></button></div></div>
 <p id="cart-status" role="status" aria-live="polite"></p>
 <p id="cart-export-status" role="status" aria-live="polite" hidden></p>
 <p class="cart-help">Выбранные программы остаются здесь при изменении фильтров. Снимите галочку, чтобы удалить программу.</p>
@@ -3426,6 +3433,28 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
 })(globalThis);
 
 
+function getCartExportFilename(value, createdAt) {
+  const date = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(createdAt);
+  const fallback = 'Podborka_programm_'+date;
+  let name = String(value || '').normalize('NFC')
+    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,' ')
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'')
+    .replace(/\s+/g,' ').trim()
+    .replace(/[. ]+$/g,'')
+    .replace(/(?:\s*\.docx)+$/i,'').trim()
+    .replace(/[. ]+$/g,'');
+  if (/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(name)) name = '_'+name;
+  const encoder = new TextEncoder();
+  let safeName = '', byteLength = 0;
+  for (const character of name) {
+    const size = encoder.encode(character).length;
+    if (byteLength+size > 240) break;
+    safeName += character;
+    byteLength += size;
+  }
+  return (safeName.replace(/[. ]+$/g,'') || fallback)+'.docx';
+}
+
 function exportCartToWord() {
   const selectedRows = [...cartSelection].map(id=>cartRows.get(id)).filter(Boolean);
   if (!selectedRows.length) return;
@@ -3438,18 +3467,18 @@ function exportCartToWord() {
   let downloadUrl = null;
   try {
     const createdAt = new Date();
+    const filename = getCartExportFilename(document.getElementById('cart-export-filename').value,createdAt);
     const model = buildCartExportModel(selectedRows,createdAt);
     const bytes = createCartDocx(model,createdAt);
     const blob = new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
     downloadUrl = URL.createObjectURL(blob);
-    const date = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(createdAt);
     const link = document.createElement('a');
     link.href = downloadUrl;
-    link.download = 'Podborka_programm_'+date+'.docx';
+    link.download = filename;
     link.hidden = true;
     document.body.append(link);
     try { link.click(); } finally { link.remove(); }
-    notice.textContent = 'Файл Word подготовлен.';
+    notice.textContent = 'Файл «'+filename+'» подготовлен.';
   } catch (error) {
     notice.textContent = 'Не удалось подготовить файл Word. Попробуйте ещё раз.';
     console.error('Word export failed:',error);
