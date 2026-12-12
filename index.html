@@ -1294,7 +1294,8 @@ const cityInputs = [...document.querySelectorAll('input[name="catalog-city"]')];
 const selectedCities = () => new Set(cityInputs.filter(input=>input.checked).map(input=>input.value));
 function effectiveCities() {
   const cities = selectedCities();
-  return cities.size || !activeProgramSearchTokens.length ? cities : new Set(catalog.rows.map(row=>row.city));
+  return cities.size || !(activeProgramSearchTokens.length || selectedSchools.size || selectedDirections.size)
+    ? cities : new Set(catalog.rows.map(row=>row.city));
 }
 const cityLabel = row => row.city === 'moscow' ? 'Москва' : 'Санкт-Петербург';
 
@@ -1312,7 +1313,8 @@ function matchesFeatureFilters(row) {
   return (!militaryOnly.checked || hasMilitaryTraining(row)) && (!creditOnly.checked || row.credit);
 }
 function refreshCitySchools() {
-  const cities = effectiveCities();
+  // With no city chosen, keep the full university directory accessible.
+  const cities = selectedCities().size ? selectedCities() : new Set(catalog.rows.map(row=>row.city));
   const available = new Set(catalog.rows.filter(row=>cities.has(row.city) && matchesFeatureFilters(row)).map(row=>row.fields[0]));
   for (const name of selectedSchools) if (!available.has(name)) selectedSchools.delete(name);
   for (const label of universityOptions.children) {
@@ -1320,7 +1322,7 @@ function refreshCitySchools() {
     label.hidden = !available.has(checkbox.value) || !matchesUniversitySearch(checkbox.value);
     checkbox.checked = selectedSchools.has(checkbox.value);
   }
-  universitySearchEmpty.textContent = cities.size ? 'Вузы не найдены' : 'Сначала выберите город.';
+  universitySearchEmpty.textContent = 'Вузы не найдены';
   universitySearchEmpty.hidden=[...universityOptions.children].some(label=>!label.hidden);
   universitySummary.textContent = selectedSchools.size ? 'Выбрано: '+selectedSchools.size : 'Вузы не выбраны';
   universityClear.disabled = !selectedSchools.size;
@@ -2321,7 +2323,7 @@ function updateDirections(rows) {
     if (!available.has(name)) selectedDirections.delete(name);
   }
   directionOptions.replaceChildren();
-  if (!names.length) directionOptions.append(el('p',effectiveCities().size ? 'Нет направлений по выбранным фильтрам.' : 'Сначала выберите город.'));
+  if (!names.length) directionOptions.append(el('p','Нет направлений по выбранным фильтрам.'));
   for (const name of names) {
     const label = document.createElement('label');
     const checkbox = document.createElement('input');
@@ -2359,7 +2361,11 @@ function refresh() {
   const cityRows = catalog.rows.filter(row=>cities.has(row.city) && matchesFeatureFilters(row));
   const examMatches = !selectedExams.size ? cityRows : cityRows.filter(row=>row.city==='moscow' ?
     matchesMoscowExams(row) : matchPrograms([row],keys).length);
-  updateDirections(examMatches.filter(row=>!selectedSchools.size || selectedSchools.has(row.fields[0])));
+  // Show directions from the whole catalog before a city is selected.
+  const directoryRows = cities.size ? examMatches : catalog.rows
+    .filter(matchesFeatureFilters)
+    .filter(row=>!selectedExams.size || (row.city==='moscow' ? matchesMoscowExams(row) : matchPrograms([row],keys).length));
+  updateDirections(directoryRows.filter(row=>!selectedSchools.size || selectedSchools.has(row.fields[0])));
   const applicableLimits = (row,limits) => {
     if (!limits.length) return [limits];
     if (row.city === 'moscow') {
@@ -2402,7 +2408,7 @@ function refresh() {
   const hasFilters = Boolean(selectedCities().size || selectedExams.size || selectedSchools.size || selectedDirections.size ||
     funding.value || militaryOnly.checked || creditOnly.checked || limits.length || total!==null || minPrice!==null || maxPrice!==null);
   const searchContext = hasProgramSearch ? (hasFilters ? 'Поиск с учётом фильтров. ' : 'Поиск по всему каталогу. ') : '';
-  status.textContent = invalidPrice ? (reversed?'Цена «От» должна быть не выше цены «До».':'Введите стоимость целым числом в рублях.') : invalidTotal ? 'Введите общую сумму баллов целым числом.' : invalidScores ? 'Введите целые баллы от 0 до 100.' : !cities.size ? 'Выберите хотя бы один город.' :
+  status.textContent = invalidPrice ? (reversed?'Цена «От» должна быть не выше цены «До».':'Введите стоимость целым числом в рублях.') : invalidTotal ? 'Введите общую сумму баллов целым числом.' : invalidScores ? 'Введите целые баллы от 0 до 100.' : !cities.size ? 'Выберите город, вуз, направление или введите название программы.' :
     results.length ? searchContext+'Найдено программ: '+results.length.toLocaleString('ru-RU')+' · Карточек: '+groupedResults.length.toLocaleString('ru-RU') :
     hasProgramSearch ? 'По запросу «'+programSearch.value.trim()+'»'+(hasFilters?' с выбранными фильтрами':'')+' программы не найдены.' : 'Нет программ по выбранным фильтрам';
   appendPage();
@@ -2952,40 +2958,50 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   }
   table(['Город', 'Полное название вуза (сокращение)', 'Направления — программ', 'Всего'], overview, [2, 5, 3, 1]);
 
-  heading(2, '1.2. Бюджетные и платные места');
-  paragraph('Указаны места по конкурсным группам, представленным выбранными программами, а не все места университета. Общие места внутри одной конкурсной группы учитываются один раз. В бюджетной дроби первое число — всего бюджетных мест, второе — места общего конкурса.');
-  const placeOverview = [];
-  for (const school of schools.values()) {
-    const totals = {};
-    for (const track of ['budget','paid']) {
-      let sum = 0, generalSum = 0, slashCount = 0, unknown = 0;
-      const seen = new Set();
-      for (const row of school.rows) {
-        const descriptor = row.competition?.[track];
-        const shared = descriptor?.shared && descriptor?.id && !uncertain(row, track);
-        const key = shared ? poolKey(row, track) : row.cartId + ':' + track;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const source = shared ? sourceRows.filter(member => member.city === row.city && member.fields[0] === row.fields[0] && member.competition?.[track]?.id === descriptor.id) : [row];
-        const values = unique(source.map(member => cleanPlace(member.competition?.[track]?.count ?? member.fields[track === 'budget' ? 8 : 9])));
-        const n = values.length === 1 ? placeCount(values[0], track) : null;
-        if (n === null) unknown++;
-        else {
-          sum += n;
-          if (track === 'budget') {
-            const parts = values[0].match(/^(\d+)\/(\d+)$/);
-            if (parts) {generalSum += Number(parts[2]); slashCount++;}
-            else generalSum += n;
-          }
-        }
-      }
-      totals[track] = String(sum) + (track === 'budget' && slashCount ? '/' + generalSum : '') +
-        (unknown ? ' + ' + unknown + ' групп(ы) без точного подсчёта' : '');
+  heading(2, '1.2. Бюджетные и платные места по конкурсам');
+  paragraph('Каждая строка относится к отдельному конкурсу. Если несколько образовательных программ делят места, они перечислены вместе. Места не суммируются по вузу и не повторяются как отдельные наборы.');
+  const contestRowsFor = track => {
+    const contests = new Map();
+    for (const row of rows) {
+      const descriptor = row.competition?.[track];
+      const key = descriptor?.id ? JSON.stringify([row.city, row.fields[0], track, descriptor.id]) :
+        JSON.stringify([row.city, row.fields[0], track, row.cartId]);
+      if (!contests.has(key)) contests.set(key, {first: row, track, descriptor,
+        selected: [], all: [], uncertain: false});
+      const contest = contests.get(key);
+      contest.selected.push(row);
+      contest.uncertain ||= uncertain(row, track);
     }
-    placeOverview.push([school.name, totals.budget, totals.paid]);
+    for (const contest of contests.values()) {
+      const {first, descriptor} = contest;
+      contest.all = descriptor?.id ? sourceRows.filter(member => member.city === first.city &&
+        member.fields[0] === first.fields[0] && member.competition?.[track]?.id === descriptor.id) : [first];
+    }
+    return [...contests.values()].sort((a,b) => compare(a.first.fields[0], b.first.fields[0]) ||
+      compare(directionCodes(a.first).join(','), directionCodes(b.first).join(',')) ||
+      compare(displayProgramTitle(a.first),displayProgramTitle(b.first)));
+  };
+  for (const track of ['budget','paid']) {
+    boldParagraph(track === 'budget' ? 'Бюджетные конкурсы' : 'Платные конкурсы');
+    const contestData = contestRowsFor(track);
+    const contestTable = contestData.map(contest => {
+      const {first, all, selected, uncertain: isUncertain} = contest;
+      const values = unique(all.map(member => cleanPlace(member.competition?.[track]?.count ??
+        member.fields[track === 'budget' ? 8 : 9])));
+      const placeText = values.length === 1 ? (track === 'budget' ? budgetValue(values[0]) : plainPlace(values[0])) :
+        'Расхождение: ' + values.join(' / ');
+      const label = unique(all.flatMap(directionLabels)).join('; ');
+      const nameList = all.map(member => (selected.some(item => item.cartId === member.cartId) ? '✓ ' : '○ ') +
+        directionCodes(member).join(', ') + ' ' + displayProgramTitle(member));
+      const status = isUncertain ? 'Неоднозначная структура конкурса — проверить' :
+        selected.length + ' из ' + all.length + ' программ выбрано';
+      return [first.fields[0], label || directionCodes(first).join(', '), nameList.join('\n'),
+        placeText + '\n' + status];
+    });
+    table(['Вуз','Направление / конкурс','Образовательные программы (✓ — выбрано)','Места 2026'],
+      contestTable,[2,3,5,2]);
   }
-  table(['Вуз', 'Бюджетных мест 2026', 'Платных мест 2026'], placeOverview, [3, 2, 2]);
-  paragraph('Если состав конкурса или число мест в подборках расходится, его необходимо уточнить в приёмной комиссии. Неподтверждённые места не добавляются к подсчитанной сумме.', 'muted');
+  paragraph('В бюджетной дроби первое число — всего бюджетных мест, второе — места общего конкурса. При расхождениях в подборках показываются исходные варианты, без их сложения.', 'muted');
 
   heading(2, '1.3. Сравнение проходных баллов за 2026 год');
   const comparisonRows = rows.map(row => {
@@ -2995,27 +3011,32 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], comparisonRows, [2, 2, 5, 1, 1]);
   paragraph('«—» означает, что однозначного проходного балла за 2026 год нет в каталоге. Баллы разных типов конкурса и разных лет не подменяют друг друга.', 'muted');
 
-  heading(2, '1.3.1. Диаграмма сравнения проходных баллов');
-  const passingChartItems = [];
-  const passingMissing = [];
-  for (const row of rows) {
-    const passing = passingFor2026(row);
-    const budgetScore = numericPassing(passing.budget);
-    const paidScore = numericPassing(passing.paid);
-    const labelBase = row.fields[0] + ' · ' + displayProgramTitle(row);
-    if (budgetScore !== null) passingChartItems.push({label: labelBase + ' — бюджет', value: budgetScore});
-    if (paidScore !== null) passingChartItems.push({label: labelBase + ' — платное', value: paidScore});
-    if (budgetScore === null && paidScore === null) passingMissing.push(row.fields[0] + ' · ' + displayProgramTitle(row));
+  heading(2, '1.3.1. Диаграммы сравнения проходных баллов');
+  const unavailable = new Set();
+  for (const track of ['budget','paid']) {
+    boldParagraph(track === 'budget' ? 'Бюджет — проходные баллы 2026' : 'Платное — проходные баллы 2026');
+    const chartItems = [];
+    for (const row of rows) {
+      const passing = passingFor2026(row);
+      const raw = passing[track];
+      const value = /^\d{2,3}$/.test(raw) ? Number(raw) : null;
+      if (value !== null) chartItems.push({label: row.fields[0] + ' · ' + displayProgramTitle(row), value});
+      else unavailable.add(row.cartId + '|' + track);
+    }
+    if (chartItems.length) {
+      const maximum = Math.max(...chartItems.map(item => item.value));
+      const tableRows = chartItems.sort((a,b) => b.value - a.value || compare(a.label,b.label))
+        .map(item => [item.label, {runs:[{text:'█'.repeat(Math.max(1,Math.round(item.value / maximum * 22))) + '  ' + item.value,bold:true}]}]);
+      table(['Образовательная программа', 'Баллы'], tableRows, [6,4]);
+    } else paragraph('Нет подтверждённых проходных баллов по данному типу поступления.');
   }
-  if (passingChartItems.length) {
-    const maximumPassing = Math.max(...passingChartItems.map(item => item.value));
-    const chartRows = passingChartItems.sort((a, b) => b.value - a.value || compare(a.label, b.label))
-      .map(item => [item.label, {runs: [{text: passingChartBar(item.value, maximumPassing), bold: true}]}]);
-    table(['Программа', 'Диаграмма'], chartRows, [6, 4]);
-  } else paragraph('Для выбранных программ нет проходных баллов последнего года в каталоге.');
-  if (passingMissing.length) {
+  const missingPrograms = rows.filter(row => {
+    const passing = passingFor2026(row);
+    return !/^\d{2,3}$/.test(passing.budget) && !/^\d{2,3}$/.test(passing.paid);
+  });
+  if (missingPrograms.length) {
     boldParagraph('Для следующих программ проходной балл последнего года отсутствует');
-    for (const label of passingMissing.sort(compare)) bullet(label);
+    for (const row of missingPrograms) bullet(row.fields[0] + ' · ' + displayProgramTitle(row));
   }
 
   heading(2, '1.4. Сравнение минимальных баллов');
@@ -3023,6 +3044,8 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
     const minimum = minimumSummary(row.fields[11]);
     const budget = minimum.budget !== '—' ? minimum.budget : minimum.common;
     const paid = minimum.paid !== '—' ? minimum.paid : minimum.common;
+    if (budget === paid) return [row.fields[0], directionCodes(row).join(', '),
+      displayProgramTitle(row), {text:budget,colSpan:2}];
     return [row.fields[0], directionCodes(row).join(', '), displayProgramTitle(row), budget, paid];
   });
   table(['Вуз', 'Код', 'Образовательная программа', 'Бюджет', 'Платное'], minimumRows, [2, 2, 4, 3, 3]);
@@ -3262,11 +3285,16 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
   function tableXml(block, context) {
     const headers = Array.isArray(block.headers) ? block.headers : [];
     const rows = Array.isArray(block.rows) ? block.rows.filter(Array.isArray) : [];
-    const count = Math.max(headers.length, ...rows.map(row => row.length), 0);
+    const spanOf = value => value && typeof value === 'object' && !Array.isArray(value) &&
+      Number.isInteger(value.colSpan) && value.colSpan > 1 ? value.colSpan : 1;
+    const count = Math.max(headers.length, ...rows.map(row => row.reduce((sum,value) => sum + spanOf(value),0)), 0);
     if (!count || (!headers.length && !rows.length)) return '';
     const widths = columnWidths(count, block.widths);
     const cell = (value, column, header) => {
-      const properties = '<w:tcW w:w="' + widths[column] + '" w:type="dxa"/>' +
+      const span = Math.min(spanOf(value), count-column);
+      const width = widths.slice(column,column+span).reduce((a,b)=>a+b,0);
+      const properties = '<w:tcW w:w="' + width + '" w:type="dxa"/>' +
+        (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '') +
         '<w:vAlign w:val="top"/>' + (header ? '<w:shd w:val="clear" w:color="auto" w:fill="F4F2EF"/>' : '');
       return '<w:tc><w:tcPr>' + properties + '</w:tcPr>' +
         paragraphXml(value ?? '', context, header ? 'TableHeader' : 'TableText') + '</w:tc>';
@@ -3277,10 +3305,18 @@ function buildCartExportModel(selectedRows, createdAt = new Date()) {
         Array.from({length: count}, (_, column) => cell(headers[column], column, true)).join('') + '</w:tr>');
     }
     for (const row of rows) {
-      const shortRow = Array.from({length: count}, (_, column) =>
-        estimatedCellLines(row[column], widths[column]) <= 6).every(Boolean);
-      body.push('<w:tr>' + (shortRow ? '<w:trPr><w:cantSplit/></w:trPr>' : '') +
-        Array.from({length: count}, (_, column) => cell(row[column], column, false)).join('') + '</w:tr>');
+      let column = 0;
+      const cells = [];
+      let shortRow = true;
+      for (const value of row) {
+        const span = Math.min(spanOf(value),count-column);
+        const width = widths.slice(column,column+span).reduce((a,b)=>a+b,0);
+        if (estimatedCellLines(value,width) > 6) shortRow = false;
+        cells.push(cell(value,column,false));
+        column += span;
+      }
+      while (column < count) {cells.push(cell('',column,false));column++;}
+      body.push('<w:tr>' + (shortRow ? '<w:trPr><w:cantSplit/></w:trPr>' : '') + cells.join('') + '</w:tr>');
     }
     return '<w:tbl><w:tblPr>' +
       '<w:tblW w:w="' + TEXT_WIDTH + '" w:type="dxa"/><w:jc w:val="left"/>' +
