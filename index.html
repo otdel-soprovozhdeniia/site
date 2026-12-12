@@ -1059,6 +1059,25 @@ h1 span{color:var(--ink)}
 @media print{.hero-panel,#filters{background:#fff;box-shadow:none;border-color:#ccc}}
 
 </style>
+<style id="independent-search-export-styles">
+/* Program-name search follows the common filters. */
+.hero-panel{grid-template-columns:minmax(0,1fr);min-height:0;gap:0}
+.program-search-stage{width:100%;min-width:0;margin-top:24px}
+.program-search-stage .program-search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:9px}
+.program-search-stage .program-search-input-wrap{width:100%;min-width:0}
+#cart .cart-heading{flex-wrap:wrap;justify-content:space-between;align-items:center}
+#cart .cart-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-left:auto}
+#cart-export-docx{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 17px;border:1px solid var(--ink);border-radius:13px;background:var(--ink);color:#fff;font:inherit;font-size:.85rem;font-weight:700;line-height:1.45;cursor:pointer;box-shadow:none}
+#cart-export-docx svg{width:19px;height:19px;flex:none}
+#cart-export-docx:disabled{opacity:.45;cursor:default}
+#cart-export-docx:focus-visible{outline:2px solid var(--brand-orange);outline-offset:3px}
+#cart-export-status{margin:8px 0;color:var(--muted);font-size:.85rem;line-height:1.5}
+@media(hover:hover){#cart-export-docx:hover:not(:disabled){background:#423b35;border-color:#423b35}}
+@media(max-width:700px){.program-search-stage{margin-top:20px}}
+@media(max-width:600px){#cart .cart-actions{display:grid;grid-template-columns:1fr;width:100%;margin-left:0}#cart-export-docx,#cart .cart-actions #cart-clear{width:100%;justify-content:center}}
+@media(max-width:480px){.program-search-stage .program-search-controls{grid-template-columns:minmax(0,1fr);gap:8px}.program-search-stage #program-search-clear{justify-self:end;width:auto}}
+@media print{#cart .cart-actions,#cart-export-status{display:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#program-search">Перейти к подбору</a>
@@ -1075,36 +1094,24 @@ h1 span{color:var(--ink)}
 <p class="hero-lead">Программы вузов, вступительные испытания, количество мест и стоимость обучения.</p>
 <div class="hero-actions"><a class="button-primary" href="#filters">К фильтрам <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><button type="button" id="guide-open" aria-haspopup="dialog" aria-controls="usage-guide">Инструкция использования</button></div>
 </div>
-<div class="hero-search-area"><div class="program-search-filter">
-<label for="program-search">Название образовательной программы</label>
-<div class="program-search-controls">
-<div class="program-search-input-wrap">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-<input id="program-search" type="search" form="filters" placeholder="Например, искусственный интеллект" autocomplete="off" spellcheck="false" aria-controls="cards unspecified-cards">
-</div>
-<button type="button" id="program-search-clear" aria-label="Очистить поиск по образовательным программам" disabled>Очистить</button>
-</div>
 
-</div>
-
-
-</div>
 </div>
 <p class="hero-caption"><span>САНКТ-ПЕТЕРБУРГ И МОСКВА</span></p>
 </div></section>
 <dialog id="usage-guide" aria-labelledby="guide-heading">
 <header class="guide-head"><h2 id="guide-heading">Инструкция использования</h2><form method="dialog"><button aria-label="Закрыть инструкцию" autofocus>Закрыть</button></form></header>
 <ol class="guide-steps">
-<li><strong>Выберите город.</strong> Отметьте Санкт-Петербург, Москву или оба города. Подборка обновляется автоматически.</li>
+<li><strong>Для подбора по условиям выберите город.</strong> Отметьте Санкт-Петербург, Москву или оба города. Подборка обновляется автоматически.</li>
 <li><strong>Отметьте свои экзамены.</strong> В разделе «Ваши экзамены» выберите все предметы, которые сдаёте, включая русский язык. Если сдаёте четыре ЕГЭ, отметьте все четыре: сайт проверит подходящие комбинации. Если готовы сдавать дополнительное испытание вуза, отметьте «ДВИ». Для Горного университета выберите «ДВИ (аттестат)» и два профильных предмета. Чтобы посмотреть все программы города, оставьте список экзаменов пустым.</li>
 <li><strong>Выберите условия поступления.</strong>
-<ul><li>«Все» — бюджетные и платные варианты.</li><li>«Бюджет (общий конкурс)» — есть хотя бы одно место по общему конкурсу, например 10/1.</li><li>«Бюджет (только квоты)» — все бюджетные места выделены под квоты, например 10/0. Если у вас есть право на квоту, посмотрите также программы со смешанным набором в разделе общего конкурса.</li><li>«Платное» — есть места по договору.</li></ul></li>
-<li><strong>Найдите образовательную программу по названию.</strong> В поле «Название образовательной программы» введите название или несколько ключевых слов, например «искусственный интеллект» или «машинное обучение». Подходящие программы появятся автоматически. Поиск учитывает окончания слов, регистр букв и остальные фильтры. В объединённой карточке будут показаны совпавшие программы; общие места относятся ко всей группе. Кнопка «Очистить» сбрасывает только поисковую строку.</li>
-<li><strong>Уточните вузы и направления.</strong> Начните вводить название в поиске и отметьте нужные варианты галочками. Можно оставить «Все вузы» и «Все направления». Галочка под списком вузов оставит вузы со значком 🪖, включая СПбГЭУ с подготовкой в академии-партнёре. Значок <img class="credit-icon" src="data:image/png;base64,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" alt="банкнота"> в списке направлений означает, что среди подходящих программ есть варианты с образовательным кредитом с господдержкой. Галочка под списком оставит только такие программы. Оба фильтра можно включить одновременно.</li>
+<ul><li>«Не выбрано» — бюджетные и платные варианты.</li><li>«Бюджет (общий конкурс)» — есть хотя бы одно место по общему конкурсу, например 10/1.</li><li>«Бюджет (только квоты)» — все бюджетные места выделены под квоты, например 10/0. Если у вас есть право на квоту, посмотрите также программы со смешанным набором в разделе общего конкурса.</li><li>«Платное» — есть места по договору.</li></ul></li>
+<li><strong>Найдите образовательную программу по названию.</strong> В поле «Название образовательной программы» введите название или несколько ключевых слов, например «искусственный интеллект» или «машинное обучение». Подходящие программы появятся автоматически. Поиск работает по всему каталогу Санкт-Петербурга и Москвы независимо от остальных фильтров: город и экзамены выбирать не нужно. Учитываются окончания слов и регистр букв. В объединённой карточке будут показаны совпавшие программы; общие места относятся ко всей группе. Кнопка «Очистить» сбрасывает поисковую строку и возвращает подбор по общим фильтрам.</li>
+<li><strong>Уточните вузы и направления.</strong> Начните вводить название в поиске и отметьте нужные варианты галочками. Можно оставить списки вузов и направлений пустыми. Галочка под списком вузов оставит вузы со значком 🪖, включая СПбГЭУ с подготовкой в академии-партнёре. Значок <img class="credit-icon" src="data:image/png;base64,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" alt="банкнота"> в списке направлений означает, что среди подходящих программ есть варианты с образовательным кредитом с господдержкой. Галочка под списком оставит только такие программы. Оба фильтра можно включить одновременно.</li>
 <li><strong>Укажите баллы, если хотите сузить подборку.</strong> В разделе «Минимальные баллы по предметам» введите свои результаты или ожидаемые баллы. Например, при 70 по математике подойдут программы с минимумом до 70 включительно.
 <p>В поле «Сумма баллов для поступления» введите сумму за вступительные испытания и индивидуальные достижения (до 10 дополнительных баллов). При сумме 275 сайт покажет программы с известным проходным баллом за 2026 год до 275 включительно, начиная с самого высокого подходящего балла. Это ориентир для будущего поступления. В режиме «Только квоты» сайт сравнивает сумму с бюджетным баллом из карточки. Для конкретной квоты проходной балл может отличаться.</p><p>Чтобы посмотреть программы без ограничений по баллам, оставьте поля пустыми.</p></li>
 <li><strong>Задайте стоимость за год.</strong> Можно заполнить только поле «До». При лимите 400 000 ₽ в подборку войдут и программы за 400 000 ₽. Для Москвы, если известна цена одного семестра, фильтр оценивает стоимость года, умножая её на два.</li>
 <li><strong>Изучите карточки и соберите подборку.</strong> Сравните экзамены, места и стоимость. Откройте «Баллы и сведения о поступлении», перейдите к программе или учебному плану, если есть ссылка. Звёздочка у вуза отсылает к пояснению в карточке. Отметьте интересные программы галочками и откройте «Корзину». Выбранные программы останутся в ней при смене фильтров.</li>
+<li><strong>Сохраните подборку в Word.</strong> Нажмите «Скачать Word (.docx)» в корзине. В файл попадут выбранные программы со всеми сведениями и ссылками. Общие бюджетные и платные места будут указаны для соответствующих конкурсных групп.</li>
 </ol></dialog>
 <section class="wrap filter-stage" aria-labelledby="filters-heading">
 <div class="section-heading"><div><h2 id="filters-heading">Фильтры подбора</h2></div></div>
@@ -1172,6 +1179,20 @@ h1 span{color:var(--ink)}
 </form>
 <div class="badge-key"><span><img class="credit-icon" src="data:image/png;base64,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" alt=""> Направление в перечне образовательного кредита с господдержкой</span>
 <span>🪖 Военный учебный центр при вузе</span></div>
+<div class="hero-search-area program-search-stage" role="search" aria-label="Поиск образовательных программ по всему каталогу"><div class="program-search-filter">
+<label for="program-search">Название образовательной программы</label>
+<div class="program-search-controls">
+<div class="program-search-input-wrap">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+<input id="program-search" type="search" form="filters" placeholder="Например, искусственный интеллект" autocomplete="off" spellcheck="false" aria-controls="cards unspecified-cards">
+</div>
+<button type="button" id="program-search-clear" aria-label="Очистить поиск по образовательным программам" disabled>Очистить</button>
+</div>
+
+</div>
+
+
+</div>
 </section>
 <section class="wrap results" aria-labelledby="results-title">
 <div class="results-top"><div><h2 id="results-title">Подходящие программы</h2><p id="status" role="status">Загружаем каталог…</p></div></div>
@@ -1182,8 +1203,9 @@ h1 span{color:var(--ink)}
 </main>
 <a id="cart-button" class="cart-button" href="#cart" aria-label="Корзина, выбрано программ: 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Корзина</span><span class="cart-limit">Максимум 5 вузов</span><strong id="cart-count">0</strong></a>
 <section id="cart" class="wrap results cart-section" aria-labelledby="cart-heading">
-<div class="cart-heading"><h2 id="cart-heading">Корзина</h2><button id="cart-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/></svg><span>Очистить корзину</span></button></div>
+<div class="cart-heading"><h2 id="cart-heading">Корзина</h2><div class="cart-actions"><button id="cart-export-docx" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 12v6m-3-3 3 3 3-3"/></svg><span>Скачать Word (.docx)</span></button><button id="cart-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/></svg><span>Очистить корзину</span></button></div></div>
 <p id="cart-status" role="status" aria-live="polite"></p>
+<p id="cart-export-status" role="status" aria-live="polite" hidden></p>
 <p class="cart-help">Выбранные программы остаются здесь при изменении фильтров. Снимите галочку, чтобы удалить программу.</p>
 <a href="#cards" class="cart-back">Вернуться к подборке ↑</a>
 <div id="cart-groups"></div>
@@ -1412,7 +1434,7 @@ function refreshUnspecifiedExams(minPrice,maxPrice,invalidPrice) {
   const cards = document.getElementById('unspecified-cards');
   const rows = selectedExams.size && selectedCities().has('moscow') ?
     filterOffers(catalog.rows.filter(row=>row.city==='moscow' && row.requirementsComplete===false && matchesFeatureFilters(row)),
-      selectedSchools,funding.value).filter(row=>matchesDirection(row) && matchesProgramSearch(row)) : [];
+      selectedSchools,funding.value).filter(matchesDirection) : [];
   const visible=invalidPrice ? [] : filterByPrice(rows,minPrice,maxPrice);
   section.hidden = !visible.length;
   cards.replaceChildren();
@@ -2274,6 +2296,20 @@ function updateDirections(rows) {
 
 function refresh() {
   readProgramSearch();
+  // A meaningful title query searches the complete catalog and leaves filters untouched.
+  if (activeProgramSearchTokens.length) {
+    results = catalog.rows.filter(matchesProgramSearch);
+    groupedResults = groupOffers(results);
+    rendered = 0;
+    cards.replaceChildren();
+    status.textContent = results.length
+      ? 'Поиск по всему каталогу. Найдено программ: '+results.length.toLocaleString('ru-RU')+' · Карточек: '+groupedResults.length.toLocaleString('ru-RU')
+      : 'Поиск по всему каталогу. По запросу «'+programSearch.value.trim()+'» программы не найдены. Измените запрос.';
+    appendPage();
+    document.getElementById('unspecified-exams').hidden = true;
+    document.getElementById('unspecified-cards').replaceChildren();
+    return;
+  }
   const choices = chosenSubjects();
   const keys = matchingExamKeys();
   const cities = selectedCities();
@@ -2300,7 +2336,7 @@ function refresh() {
     (total!==null && (!/^\d+$/.test(rawTotal)||!Number.isSafeInteger(total)));
   totalScore.setAttribute('aria-invalid',String(Boolean(invalidTotal)));
   results = (invalidScores||invalidTotal)?[]:filterOffers(examMatches, selectedSchools, funding.value)
-    .filter(row => matchesDirection(row) && matchesProgramSearch(row));
+    .filter(matchesDirection);
   if (total === null) {
     results=results.filter(row=>applicableLimits(row,limits).some(test=>matchesScores(row,funding.value,test)));
   } else {
@@ -2323,7 +2359,7 @@ function refresh() {
   rendered = 0;
   cards.replaceChildren();
   status.textContent = invalidPrice ? (reversed?'Цена «От» должна быть не выше цены «До».':'Введите стоимость целым числом в рублях.') : invalidTotal ? 'Введите общую сумму баллов целым числом.' : invalidScores ? 'Введите целые баллы от 0 до 100.' : !cities.size ? 'Выберите хотя бы один город.' :
-    results.length ? 'Найдено программ: '+results.length.toLocaleString('ru-RU')+' · Карточек: '+groupedResults.length.toLocaleString('ru-RU') : activeProgramSearchTokens.length ? 'По запросу «'+programSearch.value.trim()+'» нет программ с выбранными фильтрами. Измените запрос или условия поиска.' : 'Нет программ по выбранным фильтрам';
+    results.length ? 'Найдено программ: '+results.length.toLocaleString('ru-RU')+' · Карточек: '+groupedResults.length.toLocaleString('ru-RU') : 'Нет программ по выбранным фильтрам';
   appendPage();
   refreshUnspecifiedExams(minPrice,maxPrice,invalidPrice);
 }
@@ -2335,7 +2371,7 @@ function matchesUniversitySearch(name) {
   const haystack=normalizeSearch(name+' '+(schoolLabels.get(name)??''));
   return !query || query.split(/\s+/).every(word=>haystack.includes(word));
 }
-// Search canonical educational-program titles, independently of school/code search.
+// Search canonical educational-program titles across the catalog, independently of all filters.
 const programSearch = document.getElementById('program-search');
 const programSearchClear = document.getElementById('program-search-clear');
 const programSearchCache = new WeakMap();
@@ -2473,6 +2509,10 @@ function renderCart() {
   document.getElementById('cart-button').setAttribute('aria-label','Корзина, выбрано программ: '+count);
   cartStatus.textContent=count?'Выбрано программ: '+count:'Корзина пока пуста. Отметьте подходящие программы в карточках.';
   cartClear.disabled=!count;
+  document.getElementById('cart-export-docx').disabled=!count;
+  const exportNotice=document.getElementById('cart-export-status');
+  exportNotice.hidden=true;
+  exportNotice.textContent='';
   const selectedRows = [...cartSelection].map(id=>cartRows.get(id));
   if (count) cartGroups.append(makeCartOverview(selectedRows));
   for(const [city,title] of [['spb','Санкт-Петербург'],['moscow','Москва']]) {
@@ -2606,6 +2646,820 @@ try {
 
 
 
+
+
+
+/* Content model for the Word basket export. No downloads, DOM changes or network calls. */
+function buildCartExportModel(selectedRows, createdAt = new Date()) {
+  if (!Array.isArray(selectedRows)) throw new TypeError('Для выгрузки нужен список выбранных программ.');
+  const sourceRows = typeof catalog !== 'undefined' && Array.isArray(catalog?.rows) ? catalog.rows : selectedRows;
+  const byId = new Map(sourceRows.filter(row => row?.cartId).map(row => [row.cartId, row]));
+  const chosenIds = new Set();
+  for (const supplied of selectedRows) {
+    const id = typeof supplied === 'string' ? supplied : supplied?.cartId;
+    if (!id || !byId.has(id)) throw new Error('В корзине есть программа, отсутствующая в текущем каталоге. Обновите подборку.');
+    chosenIds.add(id);
+  }
+  const date = createdAt instanceof Date ? createdAt : new Date(createdAt);
+  if (!Number.isFinite(date.getTime())) throw new TypeError('Не удалось определить дату выгрузки.');
+  const text = value => String(value ?? '').replace(/\u00a0/g, ' ').trim();
+  const meaningful = value => Boolean(text(value)) && text(value) !== '—';
+  const unique = values => [...new Set(values.filter(meaningful).map(text))];
+  const city = row => row.city === 'moscow' ? 'Москва' : 'Санкт-Петербург';
+  const compare = (a, b) => String(a).localeCompare(String(b), 'ru');
+  const schoolKey = row => JSON.stringify([row.city, row.fields[0]]);
+  const groupKey = row => typeof competitionKey === 'function' ? competitionKey(row) :
+    JSON.stringify(row.competitionGroup ? [row.city, row.fields[0], row.competitionGroup] : ['program', row.cartId]);
+  const directionLabels = row => typeof directionEntries === 'function'
+    ? directionEntries(row).map(([, label]) => text(label)) : [text(row.fields[1])];
+  const directionCodes = row => unique(directionLabels(row).flatMap(label => label.match(/\d{2}\.\d{2}\.\d{2}/g) || []));
+  const displayProgramTitle = row => {
+    const title = text(row.fields[2]);
+    const prefix = title.match(/^(\d{2}\.\d{2}\.\d{2})\s*[-–—]\s*(\S[\s\S]*)$/);
+    return prefix && directionCodes(row).includes(prefix[1]) ? prefix[2] : title;
+  };
+  const canonicalOrder = new Map(sourceRows.map((row, i) => [row.cartId, i]));
+  const rows = [...chosenIds].map(id => byId.get(id)).sort((a, b) =>
+    compare(city(a), city(b)) || compare(a.fields[0], b.fields[0]) || canonicalOrder.get(a.cartId) - canonicalOrder.get(b.cartId));
+  const blocks = [];
+  const heading = (level, value) => blocks.push({type: 'heading', level, text: text(value)});
+  const paragraph = (value, style, keepNext = false) => {
+    if (meaningful(value)) blocks.push({type: 'paragraph', text: text(value), ...(style ? {style} : {}), ...(keepNext ? {keepNext: true} : {})});
+  };
+  const boldParagraph = value => {
+    if (meaningful(value)) blocks.push({type: 'paragraph', style: 'label', runs: [{text: text(value), bold: true}]});
+  };
+  const bullet = value => {
+    if (meaningful(value)) blocks.push({type: 'bullet', text: text(value)});
+  };
+  const table = (headers, tableRows, widths) => {
+    if (tableRows.length) blocks.push({type: 'table', headers, rows: tableRows, ...(widths ? {widths} : {})});
+  };
+  const cleanPlace = value => text(value).replace(/\\/g, '/').replace(/\s*\/\s*/g, '/');
+  const budgetValue = value => {
+    const raw = cleanPlace(value);
+    return /^\d+\/\d+$/.test(raw) ? raw + ' (всего / общий конкурс)' : raw || 'Не указано в каталоге';
+  };
+  const plainPlace = value => cleanPlace(value) || 'Не указано в каталоге';
+  const noPlaces = value => /^(?:0(?:\/0)?|нет(?:\s+(?:бюджетных|платных|бюд\.?))?\s+мест|мест\s+нет|нет\s+набора)\.?$/i.test(cleanPlace(value));
+
+  const groups = typeof groupOffers === 'function' ? groupOffers(rows) : (() => {
+    const map = new Map();
+    for (const row of rows) {
+      const key = groupKey(row);
+      if (!map.has(key)) map.set(key, {key, rows: []});
+      map.get(key).rows.push(row);
+    }
+    return [...map.values()];
+  })();
+  const allGroupRows = new Map();
+  for (const row of sourceRows) {
+    const key = groupKey(row);
+    if (!allGroupRows.has(key)) allGroupRows.set(key, []);
+    allGroupRows.get(key).push(row);
+  }
+  const uncertain = (row, track) => row.competition?.[track]?.verified === false ||
+    (allGroupRows.get(groupKey(row)) || [row]).some(member => member.competitionUncertainTracks?.includes(track));
+  const poolKey = (row, track) => JSON.stringify([row.city, row.fields[0], track, row.competition?.[track]?.id]);
+  const pools = new Map();
+  const poolNumbers = {budget: 0, paid: 0};
+  for (const row of rows) for (const track of ['budget', 'paid']) {
+    const descriptor = row.competition?.[track];
+    if (!descriptor?.shared || !descriptor.id || uncertain(row, track)) continue;
+    const key = poolKey(row, track);
+    if (pools.has(key)) { pools.get(key).memberIds.add(row.cartId); continue; }
+    pools.set(key, {key, track, school: row.fields[0], city: city(row),
+      label: (track === 'budget' ? 'Б' : 'П') + (++poolNumbers[track]), memberIds: new Set(), values: new Set()});
+    const pool = pools.get(key);
+    const matchingRows = sourceRows.filter(member => member.city === row.city && member.fields[0] === row.fields[0] &&
+      member.competition?.[track]?.id === descriptor.id);
+    for (const member of matchingRows) {
+      const own = member.competition[track];
+      const ids = own.memberIds?.length ? own.memberIds : matchingRows.map(item => item.cartId);
+      for (const id of ids) if (byId.has(id)) pool.memberIds.add(id);
+      pool.values.add(cleanPlace(own.count ?? member.fields[track === 'budget' ? 8 : 9]));
+    }
+    pool.memberIds.add(row.cartId);
+  }
+
+  const referenceFor = (row, track) => pools.get(poolKey(row, track));
+  const fundingText = (row, track) => {
+    const pool = referenceFor(row, track);
+    if (pool && !uncertain(row, track)) return 'Общие места — группа ' + pool.label + '; см. раздел «Общие конкурсные группы».';
+    const value = track === 'budget' ? budgetValue(row.fields[8]) : plainPlace(row.fields[9]);
+    if (uncertain(row, track)) return value + '. Конкурс нужно уточнить: в подборках есть расхождения.';
+    if (noPlaces(row.fields[track === 'budget' ? 8 : 9])) return value + ' — набора нет.';
+    const descriptor = row.competition?.[track];
+    if (row.competitionSeparate || (descriptor?.shared === false && descriptor.id)) return value + '. Отдельный конкурс.';
+    return value + '. Общий или раздельный конкурс в каталоге не уточнён.';
+  };
+  const formatExamination = value => typeof formatExams === 'function' ? formatExams(text(value)) : text(value);
+  const examValues = row => {
+    const source = row.city === 'moscow' && meaningful(row.rawMoscow?.[3])
+      ? [row.rawMoscow[3], ...(row.examAlternatives || [])]
+      : [...(row.examSource || []), ...(row.examAlternatives || [])];
+    if (!source.some(meaningful) && meaningful(row.fields[16])) source.push(row.fields[16]);
+    const values = unique(source.map(formatExamination));
+    if (!values.length && row.requirements?.length) {
+      values.push(row.requirements.map((alternatives, i) => (i + 1) + '. ' + alternatives.map(index =>
+        typeof catalog !== 'undefined' ? catalog.subjects[index] : '').filter(Boolean).join(' / ')).join('\n'));
+    }
+    return values;
+  };
+  const costRows = row => row.tuition?.length ? row.tuition.map(item => [
+    text(item.program) || 'Стоимость обучения', text(item.label) || 'Не указана в каталоге'
+  ]) : meaningful(row.fields[10]) ? [['Стоимость обучения', text(row.fields[10])]] : [];
+  const passValues = row => row.city === 'moscow' && row.rawMoscow ? [
+    [2025, text(row.rawMoscow[6] || row.fields[15])],
+    [2026, text(row.rawMoscow[7] || row.fields[12])]
+  ] : [[2023, text(row.fields[13])], [2024, text(row.fields[14])], [2025, text(row.fields[15])], [2026, text(row.fields[12])]];
+  const showPasses = row => {
+    boldParagraph('Проходные баллы и сведения о зачислении');
+    const values = passValues(row).map(([year, raw]) => {
+      let value = raw || 'Нет данных в каталоге';
+      if (typeof formatMoscowField === 'function') value = formatMoscowField(value, 6);
+      value = value.replace(/(\d)(?=(?:Бюджет|Бюд\.?|Платно(?:е)?|Контракт|Коммер(?:ция|ческое)?|Средний балл)\s*[-–—:])/gi, '$1\n');
+      return [String(year), value];
+    });
+    table(['Год', 'Баллы и примечания'], values, [1, 5]);
+  };
+  const showMinimums = value => {
+    boldParagraph('Минимальные баллы');
+    if (!meaningful(value)) { paragraph('Нет подтверждённых данных в каталоге.'); return; }
+    const events = typeof parseMinimumText === 'function' ? parseMinimumText(value) : [];
+    if (!events.some(event => event.type === 'score')) { paragraph(value); return; }
+    const names = {common: 'Общие условия', budget: 'Бюджет', paid: 'Платное'};
+    let scoreRows = [];
+    let activeSection = null;
+    let nextScoreIsDvi = false;
+    const flushScores = () => {
+      if (!scoreRows.length) return;
+      boldParagraph(names[activeSection] || 'По каталогу');
+      table(['Предмет или испытание', 'Минимум'], scoreRows, [5, 1]);
+      scoreRows = [];
+    };
+    for (const event of events) {
+      if (event.type === 'score') {
+        if (activeSection !== event.section) {
+          flushScores();
+          activeSection = event.section;
+        }
+        const label = nextScoreIsDvi && !/ДВИ/i.test(event.label) ? event.label + ' (ДВИ)' : event.label;
+        scoreRows.push([label, String(event.score)]);
+        nextScoreIsDvi = false;
+      }
+      if (event.type === 'section') {
+        if (activeSection !== event.section) flushScores();
+        activeSection = event.section;
+        nextScoreIsDvi = false;
+      }
+      if (event.type === 'note' && meaningful(event.text)) {
+        flushScores();
+        activeSection = event.section;
+        nextScoreIsDvi = /^ДВИ\s*[:—–-]?\s*$/i.test(text(event.text));
+        if (nextScoreIsDvi) boldParagraph('Дополнительное вступительное испытание (ДВИ)');
+        else paragraph((names[event.section] || 'По каталогу') + ': ' + event.text);
+      }
+    }
+    flushScores();
+  };
+  const showExams = row => {
+    boldParagraph(row.scoreMaximum ? 'Обязательные испытания' : 'Экзамены по приоритету');
+    const exams = examValues(row);
+    if (!exams.length) paragraph('Полный перечень экзаменов не указан в каталоге.');
+    for (const [i, value] of exams.entries()) paragraph((exams.length > 1 ? 'Вариант ' + (i + 1) + '\n' : '') + value);
+    if (row.requirementsComplete === false) paragraph('В исходной подборке неполный набор экзаменов. Условия поступления нужно уточнить.');
+    if (meaningful(row.fields[5])) paragraph('Дополнительные условия и испытания: ' + text(row.fields[5]));
+    if (row.fields[0] === 'Горный университет') paragraph('Русский язык: минимум 45 баллов. В конкурсную сумму не входит.');
+    else if (meaningful(row.fields[6]) && !/^ЕГЭ$/i.test(text(row.fields[6]))) paragraph(row.fields[6]);
+    if (Number.isFinite(row.scoreMaximum)) paragraph('Максимальный конкурсный балл: ' + row.scoreMaximum + '.');
+    if (row.selectionVariants && meaningful(row.variantNote)) paragraph(row.variantNote);
+  };
+  const showLinks = row => {
+    const links = new Map();
+    const add = (label, href) => {
+      const url = text(href);
+      if (!url) return;
+      if (!links.has(url)) links.set(url, new Set());
+      links.get(url).add(text(label) || 'Источник');
+    };
+    if (row.plan) add(row.plan[0] || 'Учебный план', row.plan[1]);
+    for (const plan of row.additionalPlans || []) if (Array.isArray(plan)) add(plan[0] || 'Дополнительный учебный план', plan[1]);
+    if (row.planDirectory) add('Учебные документы вуза', row.planDirectory);
+    for (const [name, url] of row.programLinks || []) add(row.programLinkLabels?.[url] || row.programLinkLabel || name || 'Образовательная программа', url);
+    for (const item of row.tuition || []) if (item.url) add(item.program ? 'Источник стоимости: ' + item.program : 'Источник стоимости', item.url);
+    for (const [label, url] of Object.entries(row.verifiedSources || {})) add(label, url);
+    if (row.verifiedProgramSource?.url) add('Источник подтверждённого названия программы', row.verifiedProgramSource.url);
+    if (row.verifiedProgramSource?.admissionList) add('Перечень программ приёма', row.verifiedProgramSource.admissionList);
+    if (links.size) boldParagraph('Учебные планы, программа и источники');
+    for (const [url, labels] of links) {
+      const label = [...labels].join('; ');
+      if (/^https?:\/\//i.test(url)) blocks.push({type: 'bullet', runs: [{text: label, href: url}]});
+      else bullet(label + ': ' + url);
+    }
+  };
+  const showNotes = row => {
+    const notes = unique([...(row.sourceConflicts || []), ...(row.passingNotes || []), ...(row.priceNotes || []),
+      row.auditNote, row.planLinkNote, row.programLinkNote]);
+    if (notes.length) boldParagraph('Примечания и различия в источниках');
+    for (const note of notes) paragraph(note);
+    if (row.sourcePages?.length) paragraph('Страницы исходной подборки: ' + unique(row.sourcePages).join(', ') + '.', 'muted');
+    if (row.verifiedProgramSource?.checkedOn) paragraph('Дата проверки названия программы в каталоге: ' + row.verifiedProgramSource.checkedOn + '.', 'muted');
+  };
+
+  heading(0, 'Подборка программ для поступления');
+  paragraph('Приёмная кампания 2026. Сведения из каталога выбранных программ.');
+  paragraph('Сформировано: ' + new Intl.DateTimeFormat('ru-RU', {timeZone: 'Europe/Moscow',
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}).format(date) + ' (московское время).', 'muted');
+  if (!rows.length) {
+    paragraph('В корзине пока нет выбранных программ.');
+    return {blocks};
+  }
+  const schools = new Map();
+  for (const row of rows) {
+    const key = schoolKey(row);
+    if (!schools.has(key)) schools.set(key, {rows: [], name: row.fields[0], city: city(row)});
+    schools.get(key).rows.push(row);
+  }
+  paragraph('Выбрано программ: ' + rows.length + '. Вузов: ' + schools.size + '.');
+  heading(1, 'Обзор по вузам');
+  const overview = [];
+  for (const school of schools.values()) {
+    const counts = new Map();
+    for (const row of school.rows) for (const code of directionCodes(row)) counts.set(code, (counts.get(code) || 0) + 1);
+    overview.push([school.city, school.name, [...counts].sort(([a], [b]) => compare(a, b)).map(([code, count]) => code + ' — ' + count).join('\n'), String(school.rows.length)]);
+  }
+  table(['Город', 'Вуз', 'Коды — число выбранных программ', 'Всего программ'], overview, [2, 4, 4, 2]);
+
+  if (pools.size) {
+    heading(1, 'Общие конкурсные группы');
+    paragraph('Бюджетные и платные места учитываются отдельно. Количество мест относится ко всему составу соответствующей группы; оно не умножается на число выбранных программ.');
+    for (const pool of pools.values()) {
+      heading(2, (pool.track === 'budget' ? 'Бюджетная группа ' : 'Платная группа ') + pool.label + ' — ' + pool.school);
+      const members = [...pool.memberIds].map(id => byId.get(id)).filter(Boolean);
+      const selectedMembers = members.filter(row => chosenIds.has(row.cartId));
+      const values = unique([...pool.values]);
+      const label = pool.track === 'budget' ? 'Бюджет 2026' : 'Платное 2026';
+      const value = values.length === 1 ? (pool.track === 'budget' ? budgetValue(values[0]) : plainPlace(values[0])) :
+        'В источниках приведены разные значения: ' + values.join('; ') + '. Число мест нужно уточнить.';
+      table(['Показатель', 'Сведения'], [[label, value], ['Город', pool.city],
+        ['Выбрано / всего программ в группе', selectedMembers.length + ' / ' + members.length]], [2, 5]);
+      paragraph('Состав группы; выбранные программы отмечены.');
+      for (const member of members) bullet((chosenIds.has(member.cartId) ? 'Выбрано: ' : 'Не выбрано, входит в общий конкурс: ') +
+        directionCodes(member).join(', ') + ' · ' + displayProgramTitle(member));
+      if (selectedMembers.length < members.length) paragraph('Места относятся ко всем ' + members.length +
+        ' программам группы. Подробные сведения ниже приведены для выбранных программ.', 'muted');
+    }
+  }
+
+  blocks.push({type: 'pageBreak'});
+  heading(1, 'Подробные сведения о выбранных программах');
+  let programNumber = 0;
+  for (const [key, school] of schools) {
+    heading(1, school.city + ' — ' + school.name);
+    for (const fullName of unique(school.rows.map(row => row.fields[17]))) paragraph(fullName);
+    if (school.rows.some(row => row.private)) paragraph('Частный вуз.');
+    if (school.rows.some(row => row.military)) paragraph('Военный учебный центр: подтверждён в каталоге.');
+    const militaryNote = typeof militaryNotes !== 'undefined' ? militaryNotes.get(school.name) : null;
+    if (militaryNote) paragraph(militaryNote);
+    for (const limit of unique(school.rows.map(row => row.fields[18]))) paragraph('Лимит подачи: ' + limit);
+    const schoolGroups = groups.filter(group => schoolKey(group.rows[0]) === key);
+    for (const group of schoolGroups) {
+      const selected = group.rows;
+      const all = allGroupRows.get(group.key) || selected;
+      const first = selected[0];
+      const labels = unique(all.flatMap(directionLabels));
+      heading(2, labels.join('\n'));
+      if (all.length > 1) paragraph('В подборке выбрано ' + selected.length + ' из ' + all.length + ' программ этой группы.');
+      for (const note of unique(all.map(row => row.competitionNote))) paragraph(note);
+      const same = read => {
+        const values = all.map(read);
+        return values.length && values.every(value => JSON.stringify(value) === JSON.stringify(values[0])) ? values[0] : null;
+      };
+      // Only genuinely identical values across the complete source group become common content.
+      const common = selected.length > 1 ? {
+        duration: same(row => text(row.fields[7])), cost: same(costRows), exams: same(examValues),
+        dvi: same(row => text(row.fields[5])), method: same(row => text(row.fields[6])),
+        minimum: same(row => text(row.fields[11])), passing: same(passValues),
+        maximum: same(row => row.scoreMaximum || null), requirementsComplete: same(row => row.requirementsComplete),
+        credit: same(row => Boolean(row.credit))
+      } : {};
+      const commonConditions = [];
+      if (meaningful(common.duration)) commonConditions.push(['Срок обучения', common.duration]);
+      if (common.cost?.length) commonConditions.push(...common.cost);
+      if (common.credit === true) commonConditions.push(['Образовательный кредит с господдержкой', 'Отмечен для программ группы']);
+      if (commonConditions.length) {
+        boldParagraph('Общие условия выбранных программ группы');
+        table(['Показатель', 'Сведения'], commonConditions, [2, 5]);
+      }
+      // A null maximum is a normal shared value; compare it explicitly instead of dropping common exams.
+      const canShareExams = Boolean(common.exams?.length) && common.dvi !== null && common.method !== null &&
+        all.every(row => (row.scoreMaximum || null) === (first.scoreMaximum || null)) &&
+        all.every(row => row.requirementsComplete === first.requirementsComplete) &&
+        all.every(row => Boolean(row.selectionVariants) === Boolean(first.selectionVariants) &&
+          text(row.variantNote) === text(first.variantNote));
+      if (canShareExams) showExams(first);
+      if (meaningful(common.minimum)) showMinimums(common.minimum);
+      if (common.passing) showPasses(first);
+      for (const row of selected) {
+        heading(3, (++programNumber) + '. ' + displayProgramTitle(row));
+        if (labels.length > 1) paragraph('Направление: ' + text(row.fields[1]), undefined, true);
+        if (meaningful(row.directionDetail)) paragraph(row.directionDetail, undefined, true);
+        const basic = [['Бюджет 2026', fundingText(row, 'budget')], ['Платное 2026', fundingText(row, 'paid')]];
+        if (!meaningful(common.duration)) basic.push(['Срок обучения', text(row.fields[7]) || text(row.rawMoscow?.[2]) || 'Не указан в каталоге']);
+        if (!common.cost?.length) {
+          const costs = costRows(row);
+          if (costs.length) basic.push(...costs);
+          else basic.push(['Стоимость обучения', 'Не указана в каталоге']);
+        }
+        if (row.credit && common.credit !== true) basic.push(['Образовательный кредит с господдержкой', 'Отмечен для программы']);
+        table(['Показатель', 'Сведения'], basic, [2, 5]);
+        if (!canShareExams) showExams(row);
+        if (!meaningful(common.minimum)) showMinimums(row.fields[11]);
+        if (!common.passing) showPasses(row);
+        if (row.city === 'moscow' && meaningful(row.rawMoscow?.[4]) && !meaningful(row.fields[8]) && !meaningful(row.fields[9])) {
+          paragraph('Места по исходной подборке: ' + row.rawMoscow[4]);
+        }
+        showLinks(row);
+        showNotes(row);
+      }
+    }
+  }
+  return {blocks};
+}
+
+
+/* Standalone browser DOCX writer. No network, libraries or HTML conversion.
+ * createCartDocx({blocks:[...]}, createdAt?) -> Uint8Array
+ * Table widths are positive relative weights, normalized to the page width.
+ */
+(function (global) {
+  'use strict';
+
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PACKAGE_RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const PAGE_WIDTH = 11906;
+  const PAGE_HEIGHT = 16838;
+  const PAGE_MARGIN = 1134;
+  const TEXT_WIDTH = PAGE_WIDTH - PAGE_MARGIN * 2;
+  const encoder = new TextEncoder();
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let crc = n;
+    for (let bit = 0; bit < 8; bit++) crc = (crc & 1) ? 0xEDB88320 ^ (crc >>> 1) : crc >>> 1;
+    crcTable[n] = crc >>> 0;
+  }
+
+  // XML 1.0 characters only; for...of preserves valid surrogate pairs.
+  function cleanText(value) {
+    const text = String(value ?? '').replace(/\r\n?/g, '\n');
+    let out = '';
+    for (const char of text) {
+      const code = char.codePointAt(0);
+      if (code === 9 || code === 10 || code === 13 ||
+          (code >= 0x20 && code <= 0xD7FF) ||
+          (code >= 0xE000 && code <= 0xFFFD) ||
+          (code >= 0x10000 && code <= 0x10FFFF)) out += char;
+    }
+    return out;
+  }
+
+  function escapeXml(value) {
+    return cleanText(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function safeUrl(value) {
+    if (value === undefined || value === null) return null;
+    const raw = String(value).trim();
+    if (!/^https?:\/\//i.test(raw) || /[\u0000-\u001F\u007F]/.test(raw)) return null;
+    try {
+      const url = new URL(raw);
+      if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+      return url.href;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function valueRuns(value) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if (Array.isArray(value.runs) && value.runs.length) {
+        return value.runs.map(run => run && typeof run === 'object' ? run : {text: run});
+      }
+      return [{text: value.text ?? ''}];
+    }
+    return [{text: value ?? ''}];
+  }
+
+  function hasText(value) {
+    return valueRuns(value).some(run => cleanText(run.text).trim().length > 0);
+  }
+
+  function runXml(run, context) {
+    const text = cleanText(run.text);
+    if (!text) return '';
+    const href = safeUrl(run.href);
+    const properties = [];
+    if (href) properties.push('<w:rStyle w:val="Hyperlink"/>');
+    if (typeof run.bold === 'boolean') {
+      properties.push(run.bold ? '<w:b/><w:bCs/>' : '<w:b w:val="0"/><w:bCs w:val="0"/>');
+    }
+    const parts = [];
+    for (const part of text.split(/([\n\t])/)) {
+      if (part === '\n') parts.push('<w:br/>');
+      else if (part === '\t') parts.push('<w:tab/>');
+      else if (part) parts.push('<w:t xml:space="preserve">' + escapeXml(part) + '</w:t>');
+    }
+    const result = '<w:r>' + (properties.length ? '<w:rPr>' + properties.join('') + '</w:rPr>' : '') + parts.join('') + '</w:r>';
+    if (!href) return result;
+    if (!context.links.has(href)) context.links.set(href, 'rIdLink' + (context.links.size + 1));
+    return '<w:hyperlink r:id="' + context.links.get(href) + '" w:history="1">' + result + '</w:hyperlink>';
+  }
+
+  function paragraphXml(value, context, style, options = {}) {
+    const properties = ['<w:pStyle w:val="' + style + '"/>'];
+    if (options.keepNext) properties.push('<w:keepNext/>');
+    if (options.pageBreak) properties.push('<w:pageBreakBefore/>');
+    if (options.bullet) properties.push('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>');
+    return '<w:p><w:pPr>' + properties.join('') + '</w:pPr>' +
+      valueRuns(value).map(run => runXml(run, context)).join('') + '</w:p>';
+  }
+
+  function columnWidths(count, supplied) {
+    if (count < 1 || count > TEXT_WIDTH) throw new RangeError('Некорректное число столбцов таблицы.');
+    const weights = Array.from({length: count}, (_, index) => {
+      const number = Number(Array.isArray(supplied) ? supplied[index] : 1);
+      return Number.isFinite(number) && number > 0 ? number : 1;
+    });
+    // Scale before summing, so large but valid weights do not overflow.
+    const maximum = Math.max(...weights);
+    const normalized = weights.map(weight => weight / maximum);
+    const total = normalized.reduce((sum, weight) => sum + weight, 0);
+    const raw = normalized.map(weight => (TEXT_WIDTH - count) * weight / total);
+    const widths = raw.map(width => Math.floor(width) + 1);
+    const order = raw.map((width, index) => ({index, fraction: width - Math.floor(width)}))
+      .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
+    const remainder = TEXT_WIDTH - widths.reduce((sum, width) => sum + width, 0);
+    for (let index = 0; index < remainder; index++) widths[order[index % count].index]++;
+    return widths;
+  }
+
+  function estimatedCellLines(value, width, limit = 6) {
+    // Approximate Arial 10.5 pt wrapping within the actual column, minus the
+    // 6 pt side margins. A six-line row is small enough to keep together;
+    // longer values remain free to continue on the following page.
+    const available = Math.max(1, width - 240);
+    const text = valueRuns(value).map(run => cleanText(run.text)).join('');
+    const wordWidth = word => {
+      let units = 0;
+      for (const char of word) {
+        if (/[ilI1.,:;!'|\-]/.test(char)) units += 0.32;
+        else if (/[ЖМФШЩЮжмфшщюMWmw@]/.test(char)) units += 0.88;
+        else if (char.codePointAt(0) > 0x2FFF) units += 1;
+        else if (/[A-ZА-ЯЁ]/.test(char)) units += 0.72;
+        else units += 0.6;
+      }
+      return units * 210;
+    };
+    let lines = 0;
+    for (const line of text.split('\n')) {
+      lines++;
+      let used = 0;
+      for (const word of line.trim().split(/\s+/).filter(Boolean)) {
+        const size = wordWidth(word);
+        const space = used ? 210 * 0.3 : 0;
+        if (used && used + space + size > available) {
+          lines++;
+          used = 0;
+        } else used += space;
+        const extraLines = Math.max(0, Math.ceil(size / available) - 1);
+        lines += extraLines;
+        used = extraLines ? size - extraLines * available : used + size;
+        if (lines > limit) return lines;
+      }
+      if (lines > limit) return lines;
+    }
+    return lines;
+  }
+
+  function tableXml(block, context) {
+    const headers = Array.isArray(block.headers) ? block.headers : [];
+    const rows = Array.isArray(block.rows) ? block.rows.filter(Array.isArray) : [];
+    const count = Math.max(headers.length, ...rows.map(row => row.length), 0);
+    if (!count || (!headers.length && !rows.length)) return '';
+    const widths = columnWidths(count, block.widths);
+    const cell = (value, column, header) => {
+      const properties = '<w:tcW w:w="' + widths[column] + '" w:type="dxa"/>' +
+        '<w:vAlign w:val="top"/>' + (header ? '<w:shd w:val="clear" w:color="auto" w:fill="F4F2EF"/>' : '');
+      return '<w:tc><w:tcPr>' + properties + '</w:tcPr>' +
+        paragraphXml(value ?? '', context, header ? 'TableHeader' : 'TableText') + '</w:tc>';
+    };
+    const body = [];
+    if (headers.length) {
+      body.push('<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' +
+        Array.from({length: count}, (_, column) => cell(headers[column], column, true)).join('') + '</w:tr>');
+    }
+    for (const row of rows) {
+      const shortRow = Array.from({length: count}, (_, column) =>
+        estimatedCellLines(row[column], widths[column]) <= 6).every(Boolean);
+      body.push('<w:tr>' + (shortRow ? '<w:trPr><w:cantSplit/></w:trPr>' : '') +
+        Array.from({length: count}, (_, column) => cell(row[column], column, false)).join('') + '</w:tr>');
+    }
+    return '<w:tbl><w:tblPr>' +
+      '<w:tblW w:w="' + TEXT_WIDTH + '" w:type="dxa"/><w:jc w:val="left"/>' +
+      '<w:tblInd w:w="0" w:type="dxa"/>' +
+      '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+        .map(side => '<w:' + side + ' w:val="single" w:sz="4" w:color="E5DBD3"/>').join('') + '</w:tblBorders>' +
+      '<w:tblLayout w:type="fixed"/>' +
+      '<w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="120" w:type="dxa"/>' +
+      '<w:bottom w:w="100" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar>' +
+      '<w:tblLook w:val="0620" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/>' +
+      '</w:tblPr><w:tblGrid>' + widths.map(width => '<w:gridCol w:w="' + width + '"/>').join('') +
+      '</w:tblGrid>' + body.join('') + '</w:tbl>';
+  }
+
+  function documentXml(blocks, context) {
+    const output = [];
+    let pendingBreak = false;
+    for (const block of blocks) {
+      if (!block || typeof block !== 'object') throw new TypeError('Некорректный блок документа.');
+      if (block.type === 'pageBreak') {
+        if (output.length) pendingBreak = true;
+        continue;
+      }
+      let rendered = '';
+      if (block.type === 'table') {
+        rendered = tableXml(block, context);
+        if (rendered && pendingBreak) {
+          // A paragraph with pageBreakBefore cannot add a trailing blank page,
+          // and keepNext binds its one-point anchor to the following table.
+          rendered = '<w:p><w:pPr><w:pStyle w:val="BreakAnchor"/><w:pageBreakBefore/><w:keepNext/></w:pPr></w:p>' + rendered;
+        }
+      } else if (block.type === 'heading') {
+        if (!hasText(block.text)) continue;
+        const level = Number(block.level);
+        if (![0, 1, 2, 3].includes(level)) throw new TypeError('Уровень заголовка должен быть от 0 до 3.');
+        rendered = paragraphXml(block.text, context, level === 0 ? 'Title' : 'Heading' + level, {pageBreak: pendingBreak});
+      } else if (block.type === 'paragraph' || block.type === 'bullet') {
+        if (!hasText(block)) continue;
+        const bullet = block.type === 'bullet';
+        const style = bullet ? 'ListParagraph' : block.style === 'label' ? 'BlockLabel' : block.style === 'muted' ? 'Muted' : 'Normal';
+        rendered = paragraphXml(block, context, style,
+          {pageBreak: pendingBreak, bullet, keepNext: block.keepNext === true});
+      } else {
+        throw new TypeError('Неподдерживаемый тип блока: ' + String(block.type));
+      }
+      if (rendered) {
+        output.push(rendered);
+        pendingBreak = false;
+      }
+    }
+    if (!output.length) output.push('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr></w:p>');
+    const section = '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/>' +
+      '<w:pgSz w:w="' + PAGE_WIDTH + '" w:h="' + PAGE_HEIGHT + '" w:orient="portrait"/>' +
+      '<w:pgMar w:top="' + PAGE_MARGIN + '" w:right="' + PAGE_MARGIN + '" w:bottom="' + PAGE_MARGIN +
+      '" w:left="' + PAGE_MARGIN + '" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+    return XML + '<w:document xmlns:w="' + W + '" xmlns:r="' + R + '"><w:body>' + output.join('') + section + '</w:body></w:document>';
+  }
+
+  function stylesXml() {
+    const font = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/>';
+    const heading = (level, size, before, after) => '<w:style w:type="paragraph" w:styleId="Heading' + level + '">' +
+      '<w:name w:val="heading ' + level + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' +
+      '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="' + before + '" w:after="' + after + '"/>' +
+      '<w:outlineLvl w:val="' + (level - 1) + '"/></w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="292724"/>' +
+      '<w:sz w:val="' + size + '"/><w:szCs w:val="' + size + '"/></w:rPr></w:style>';
+    return XML + '<w:styles xmlns:w="' + W + '">' +
+      '<w:docDefaults><w:rPrDefault><w:rPr>' + font + '<w:color w:val="292724"/><w:sz w:val="22"/>' +
+      '<w:szCs w:val="22"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="140" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/>' +
+      '<w:pPr><w:widowControl/><w:spacing w:before="0" w:after="140" w:line="276" w:lineRule="auto"/></w:pPr>' +
+      '<w:rPr>' + font + '<w:color w:val="292724"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>' +
+      '<w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:semiHidden/><w:unhideWhenUsed/></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>' +
+      '<w:pPr><w:keepNext/><w:keepLines/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="10" w:color="F36E32"/></w:pBdr>' +
+      '<w:spacing w:before="0" w:after="300" w:line="264" w:lineRule="auto"/></w:pPr>' +
+      '<w:rPr><w:b/><w:bCs/><w:color w:val="292724"/><w:sz w:val="44"/><w:szCs w:val="44"/></w:rPr></w:style>' +
+      heading(1, 32, 300, 140) + heading(2, 26, 220, 100) + heading(3, 22, 160, 80) +
+      '<w:style w:type="paragraph" w:styleId="Muted"><w:name w:val="Muted"/><w:basedOn w:val="Normal"/>' +
+      '<w:rPr><w:color w:val="6D6660"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="BlockLabel"><w:name w:val="Block Label"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>' +
+      '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="120" w:after="80"/></w:pPr>' +
+      '<w:rPr><w:b/><w:bCs/><w:color w:val="292724"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+      '<w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="TableText"><w:name w:val="Table Text"/><w:basedOn w:val="Normal"/>' +
+      '<w:pPr><w:keepNext w:val="0"/><w:keepLines w:val="0"/><w:spacing w:before="0" w:after="60" w:line="264" w:lineRule="auto"/></w:pPr>' +
+      '<w:rPr><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="TableHeader"><w:name w:val="Table Header"/><w:basedOn w:val="TableText"/>' +
+      '<w:pPr><w:keepLines/><w:spacing w:after="20"/></w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="292724"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Footer"><w:name w:val="footer"/><w:basedOn w:val="Normal"/>' +
+      '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>' +
+      '<w:rPr><w:color w:val="6D6660"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="BreakAnchor"><w:name w:val="Break Anchor"/><w:basedOn w:val="Normal"/>' +
+      '<w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>' +
+      '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:style>' +
+      '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:basedOn w:val="DefaultParagraphFont"/><w:unhideWhenUsed/>' +
+      '<w:rPr><w:color w:val="292724"/><w:u w:val="single" w:color="F36E32"/></w:rPr></w:style>' +
+      '</w:styles>';
+  }
+
+  function numberingXml() {
+    return XML + '<w:numbering xmlns:w="' + W + '"><w:abstractNum w:abstractNumId="0">' +
+      '<w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>' +
+      '<w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="360"/></w:tabs>' +
+      '<w:ind w:left="360" w:hanging="180"/></w:pPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>' +
+      '<w:color w:val="F36E32"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+  }
+
+  function footerXml() {
+    return XML + '<w:ftr xmlns:w="' + W + '"><w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr>' +
+      '<w:r><w:t xml:space="preserve">Страница </w:t></w:r>' +
+      '<w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:noProof/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>' +
+      '</w:p></w:ftr>';
+  }
+
+  function settingsXml() {
+    return XML + '<w:settings xmlns:w="' + W + '"><w:defaultTabStop w:val="720"/>' +
+      '<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" ' +
+      'w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:updateFields w:val="true"/>' +
+      '<w:decimalSymbol w:val=","/><w:listSeparator w:val=";"/></w:settings>';
+  }
+
+  function fontTableXml() {
+    return XML + '<w:fonts xmlns:w="' + W + '"><w:font w:name="Arial"><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font></w:fonts>';
+  }
+
+  function relationshipsXml(relationships) {
+    return XML + '<Relationships xmlns="' + PACKAGE_RELS + '">' + relationships.map(item =>
+      '<Relationship Id="' + escapeXml(item.id) + '" Type="' + escapeXml(item.type) + '" Target="' + escapeXml(item.target) + '"' +
+      (item.external ? ' TargetMode="External"' : '') + '/>').join('') + '</Relationships>';
+  }
+
+  function contentTypesXml() {
+    const parts = [
+      ['/word/document.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml'],
+      ['/word/styles.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml'],
+      ['/word/numbering.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml'],
+      ['/word/settings.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml'],
+      ['/word/fontTable.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml'],
+      ['/word/footer1.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml'],
+      ['/docProps/core.xml', 'application/vnd.openxmlformats-package.core-properties+xml'],
+      ['/docProps/app.xml', 'application/vnd.openxmlformats-officedocument.extended-properties+xml']
+    ];
+    return XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' + parts.map(([name, type]) =>
+        '<Override PartName="' + name + '" ContentType="' + type + '"/>').join('') + '</Types>';
+  }
+
+  function coreXml(blocks, date) {
+    const title = blocks.find(block => block?.type === 'heading' && Number(block.level) === 0 && hasText(block.text))?.text ||
+      'Подборка образовательных программ';
+    const iso = date.toISOString();
+    return XML + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+      'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+      'xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      '<dc:title>' + escapeXml(title) + '</dc:title><dc:creator>Маков и Партнёры</dc:creator>' +
+      '<cp:lastModifiedBy>Маков и Партнёры</cp:lastModifiedBy><cp:revision>1</cp:revision>' +
+      '<dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created>' +
+      '<dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:modified></cp:coreProperties>';
+  }
+
+  function appXml() {
+    return XML + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" ' +
+      'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+      '<Application>Маков и Партнёры</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>' +
+      '<Company>Маков и Партнёры</Company><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc>' +
+      '<HyperlinksChanged>false</HyperlinksChanged><AppVersion>1.0</AppVersion></Properties>';
+  }
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zipStore(files, date) {
+    if (files.length > 65535) throw new RangeError('Слишком много частей документа.');
+    const year = Math.min(2107, Math.max(1980, date.getUTCFullYear()));
+    const dosDate = ((year - 1980) << 9) | ((date.getUTCMonth() + 1) << 5) | date.getUTCDate();
+    const dosTime = (date.getUTCHours() << 11) | (date.getUTCMinutes() << 5) | Math.floor(date.getUTCSeconds() / 2);
+    const localParts = [], centralParts = [];
+    let offset = 0, centralSize = 0;
+    for (const [filename, source] of files) {
+      const name = encoder.encode(filename);
+      const bytes = typeof source === 'string' ? encoder.encode(source) : source;
+      if (name.length > 65535 || bytes.length > 0xFFFFFFFF) throw new RangeError('Часть документа превышает размер ZIP.');
+      const crc = crc32(bytes);
+      const local = new Uint8Array(30);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034B50, true);lv.setUint16(4, 20, true);lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);lv.setUint16(10, dosTime, true);lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);lv.setUint32(18, bytes.length, true);lv.setUint32(22, bytes.length, true);
+      lv.setUint16(26, name.length, true);lv.setUint16(28, 0, true);
+      localParts.push(local, name, bytes);
+      const central = new Uint8Array(46);
+      const cv = new DataView(central.buffer);
+      cv.setUint32(0, 0x02014B50, true);cv.setUint16(4, 20, true);cv.setUint16(6, 20, true);cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);cv.setUint16(12, dosTime, true);cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);cv.setUint32(20, bytes.length, true);cv.setUint32(24, bytes.length, true);
+      cv.setUint16(28, name.length, true);cv.setUint32(42, offset, true);
+      centralParts.push(central, name);
+      offset += local.length + name.length + bytes.length;
+      centralSize += central.length + name.length;
+      if (offset > 0xFFFFFFFF || centralSize > 0xFFFFFFFF) throw new RangeError('Документ превышает размер ZIP.');
+    }
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054B50, true);ev.setUint16(8, files.length, true);ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);ev.setUint32(16, offset, true);
+    const length = offset + centralSize + end.length;
+    if (length > 0xFFFFFFFF) throw new RangeError('Документ превышает размер ZIP.');
+    const output = new Uint8Array(length);
+    let position = 0;
+    for (const part of [...localParts, ...centralParts, end]) {
+      output.set(part, position);
+      position += part.length;
+    }
+    return output;
+  }
+
+  function createCartDocx(model, createdAt = new Date()) {
+    if (!model || !Array.isArray(model.blocks)) throw new TypeError('Модель документа должна содержать массив blocks.');
+    const date = new Date(createdAt instanceof Date ? createdAt.getTime() : createdAt);
+    if (!Number.isFinite(date.getTime())) throw new TypeError('Некорректная дата документа.');
+    const context = {links: new Map()};
+    const document = documentXml(model.blocks, context);
+    const documentRelationships = [
+      {id: 'rIdStyles', type: R + '/styles', target: 'styles.xml'},
+      {id: 'rIdNumbering', type: R + '/numbering', target: 'numbering.xml'},
+      {id: 'rIdSettings', type: R + '/settings', target: 'settings.xml'},
+      {id: 'rIdFonts', type: R + '/fontTable', target: 'fontTable.xml'},
+      {id: 'rIdFooter', type: R + '/footer', target: 'footer1.xml'},
+      ...[...context.links].map(([target, id]) => ({id, target, type: R + '/hyperlink', external: true}))
+    ];
+    return zipStore([
+      ['[Content_Types].xml', contentTypesXml()],
+      ['_rels/.rels', relationshipsXml([
+        {id: 'rIdDocument', type: R + '/officeDocument', target: 'word/document.xml'},
+        {id: 'rIdCore', type: PACKAGE_RELS + '/metadata/core-properties', target: 'docProps/core.xml'},
+        {id: 'rIdApp', type: R + '/extended-properties', target: 'docProps/app.xml'}
+      ])],
+      ['docProps/core.xml', coreXml(model.blocks, date)],
+      ['docProps/app.xml', appXml()],
+      ['word/document.xml', document],
+      ['word/styles.xml', stylesXml()],
+      ['word/numbering.xml', numberingXml()],
+      ['word/settings.xml', settingsXml()],
+      ['word/fontTable.xml', fontTableXml()],
+      ['word/footer1.xml', footerXml()],
+      ['word/_rels/document.xml.rels', relationshipsXml(documentRelationships)]
+    ], date);
+  }
+
+  global.createCartDocx = createCartDocx;
+})(globalThis);
+
+
+function exportCartToWord() {
+  const selectedRows = [...cartSelection].map(id=>cartRows.get(id)).filter(Boolean);
+  if (!selectedRows.length) return;
+  const button = document.getElementById('cart-export-docx');
+  const notice = document.getElementById('cart-export-status');
+  button.disabled = true;
+  button.setAttribute('aria-busy','true');
+  notice.hidden = false;
+  notice.textContent = 'Готовим файл Word…';
+  let downloadUrl = null;
+  try {
+    const createdAt = new Date();
+    const model = buildCartExportModel(selectedRows,createdAt);
+    const bytes = createCartDocx(model,createdAt);
+    const blob = new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    downloadUrl = URL.createObjectURL(blob);
+    const date = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(createdAt);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = 'Podborka_programm_'+date+'.docx';
+    link.hidden = true;
+    document.body.append(link);
+    try { link.click(); } finally { link.remove(); }
+    notice.textContent = 'Файл Word подготовлен.';
+  } catch (error) {
+    notice.textContent = 'Не удалось подготовить файл Word. Попробуйте ещё раз.';
+    console.error('Word export failed:',error);
+  } finally {
+    button.removeAttribute('aria-busy');
+    button.disabled = !cartSelection.size;
+    if (downloadUrl) setTimeout(()=>URL.revokeObjectURL(downloadUrl),1000);
+  }
+}
+document.getElementById('cart-export-docx').addEventListener('click',exportCartToWord);
 
 </script>
 <script>(() => {
