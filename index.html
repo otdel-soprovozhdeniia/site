@@ -1085,6 +1085,21 @@ h1 span{color:var(--ink)}
 @media(max-width:480px){.program-search-stage .program-search-controls{grid-template-columns:minmax(0,1fr);gap:8px}.program-search-stage #program-search-clear{justify-self:end;width:auto}}
 @media print{#cart .cart-actions,#cart-export-status{display:none}}
 </style>
+<style id="other-competition-programs-styles">
+.competition-other-programs{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--canvas);min-width:0}
+.competition-other-programs>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:10px;align-items:center;min-height:50px;padding:14px 15px;list-style:none;color:var(--ink);font-size:.87rem;font-weight:700;line-height:1.45;cursor:pointer;border-radius:15px}
+.competition-other-programs>summary::-webkit-details-marker{display:none}
+.competition-other-programs>summary::marker{content:''}
+.competition-other-programs>summary:focus-visible{outline:2px solid var(--brand-orange);outline-offset:3px}
+.competition-other-title{min-width:0;overflow-wrap:anywhere}
+.competition-other-count{padding:3px 8px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);font-size:.72rem;font-weight:600;white-space:nowrap}
+.competition-other-programs>summary>.program-chevron{border-color:var(--brand-orange);margin:0 1px 4px 0}
+.competition-other-programs[open]>summary>.program-chevron{transform:rotate(225deg);margin:4px 1px 0 0}
+.competition-other-help{margin:0;padding:0 15px 13px;color:var(--muted);font-size:.77rem;line-height:1.5}
+.competition-other-programs>.competition-programs{margin:0 12px 12px;border-radius:13px}
+@media(hover:hover){.competition-other-programs>summary:hover{background:var(--surface)}}
+@media(max-width:600px){.competition-other-programs>summary{gap:8px;padding:13px 11px;font-size:.82rem}.competition-other-count{padding:3px 6px;font-size:.69rem}.competition-other-help{padding:0 11px 12px}.competition-other-programs>.competition-programs{margin:0 7px 8px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#program-search">Перейти к подбору</a>
@@ -1112,7 +1127,7 @@ h1 span{color:var(--ink)}
 <li><strong>Отметьте свои экзамены.</strong> В разделе «Ваши экзамены» выберите все предметы, которые сдаёте, включая русский язык. Если сдаёте четыре ЕГЭ, отметьте все четыре: сайт проверит подходящие комбинации. Если готовы сдавать дополнительное испытание вуза, отметьте «ДВИ». Для Горного университета выберите «ДВИ (аттестат)» и два профильных предмета. Чтобы посмотреть все программы города, оставьте список экзаменов пустым.</li>
 <li><strong>Выберите условия поступления.</strong>
 <ul><li>«Не выбрано» — бюджетные и платные варианты.</li><li>«Бюджет (общий конкурс)» — есть хотя бы одно место по общему конкурсу, например 10/1.</li><li>«Бюджет (только квоты)» — все бюджетные места выделены под квоты, например 10/0. Если у вас есть право на квоту, посмотрите также программы со смешанным набором в разделе общего конкурса.</li><li>«Платное» — есть места по договору.</li></ul></li>
-<li><strong>Найдите образовательную программу по названию.</strong> В поле «Название образовательной программы» введите название или несколько ключевых слов, например «искусственный интеллект» или «машинное обучение». Подходящие программы появятся автоматически. Если фильтры не выбраны, поиск показывает совпадения по всему каталогу Санкт-Петербурга и Москвы. Можно сразу ввести слово, а затем выбрать город, экзамены или другие условия — список сузится с их учётом. Незаполненные фильтры ничего не ограничивают. Учитываются окончания слов и регистр букв. В объединённой карточке будут показаны совпавшие программы; общие места относятся ко всей группе. Кнопка «Очистить» сбрасывает поисковую строку и возвращает подбор по общим фильтрам.</li>
+<li><strong>Найдите образовательную программу по названию.</strong> В поле «Название образовательной программы» введите название или несколько ключевых слов, например «искусственный интеллект» или «машинное обучение». Подходящие программы появятся автоматически. Если фильтры не выбраны, поиск показывает совпадения по всему каталогу Санкт-Петербурга и Москвы. Можно сразу ввести слово, а затем выбрать город, экзамены или другие условия — список сузится с их учётом. Незаполненные фильтры ничего не ограничивают. Учитываются окончания слов и регистр букв. В объединённой карточке совпавшие программы показаны в основном списке, остальные — в раскрывающемся разделе «Другие программы общего конкурса». Общие места относятся ко всей группе. Кнопка «Очистить» сбрасывает поисковую строку и возвращает подбор по общим фильтрам.</li>
 <li><strong>Уточните вузы и направления.</strong> Начните вводить название в поиске и отметьте нужные варианты галочками. Можно оставить списки вузов и направлений пустыми. Галочка под списком вузов оставит вузы со значком 🪖, включая СПбГЭУ с подготовкой в академии-партнёре. Значок <img class="credit-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAlCAIAAAB9MnhgAAAFpElEQVR42tVZbU8bRxDenX05AzY4dopJMEmwg0sMBBBR/m3/RT9XVaRKqZoAEQ0hBowJ5MUESsA2HLe3O/2w4XoYmxy2I5qR+LJo5+b1mWfWdOn1b+RHFv7r77+0/Scl9H9gIn79a+OAlLLtTUStNaUU8YZsp4QgcsYobRtJjq2so5RqrROJeLE4aYy54n7IW0IQr0oZEkKt7sixRwSA1dW1Wq3OGGtpKm93WWt99+6dbHbU87wo36SUcs6/aZDv+4gY0QlElFJ++XK0urrGGGudgZanxpi+vlg2O+q6rjHmm18CgEaj8e7dLkDbehNCDA4mUqmUEDxiUKwl2exouVzxfb/llcsOUADqum6xOBmPD0T5EiIyxlz3bG2txHnrmgz8TCQSExP5sbFR3/cjOhCPDxQK+Vev/o7FYpejyZvKgBDiuu74+L1c7kH0ONm7UsrAgcsX7Xm9Xn/xYvHo6HhqalJrHUWtUiqXGz86qlUq247jBKqaHbCNq7XO5R48fjxt8ed6eHcutoUQSVgBpQBAGWOMsVJp3XFkofAwYoy01nNz0wB0a2vbagh84EGmLOwUCg/HxrLa6AA1OpOBgX4ACFeT67qe5wnBEYmUslTayGSG4/GBiJEyBmdnZ27durW+vmFBCQC+OmAMJhLxfD6XyfzkOI5SilLajfWUkoWF+aGhuO9/hWBE9LyzN2/W37//YMHK87ydnffT04+iFJIV3/fv3x8bGRmuVvc2N7dqtQYABVs56XQ6nx9njJ1b36s59F999vf3LyzMpVIp274AsL//TztsuaIfGGP5fC6dTtnUQVBCnudFR+gORCkfgI6O3rFIAgBnZ65S/rW+SClFRM/zAjiCJgj6jrSAUkQCAKHM4FUs50pV357EnYFPiDcg4gW8o5RSgGp1j1JCKUE0YdjtnI32gNByLoRg7IIqzhjnLBwtrfWb1bVPn6qcc0SitUkmk0KIa02bHjtAKfV9vby8orVWSgGADSciWVl5zbkIR7fRaBwf1wK+xBgbGxuNwlO+bwaMMdXqnud5ABDmW58/HzTVBgAIISzBPD11JybG0+lU96DXgxIKNoqwxUKIVs1CEPH01M1m7xaLj66Fod/RAc/zLmdAKdXc1kgIQceJFYv5ws95crHFb8wBAMhkhm0PHB5+CSJ6+3baIkxwIoRIJoeGh4cTiQGlVM924i4BlDF48mReSlmt7j179se50WRubiaZHAoXCaVgF5ouYafHGUDEo6Njzlm93giZhbVaHZE08RzHcThnvZ2Y3cKoUv6ff75QnrJ0+RxG6eLichMX8n3/6dOFTGa4p3Qr5EDHLYVotDEAtIn9IppQ/VCtNfboeSOsB4JelFJaqnT9PAAAbQoqDU7PxdL37k23q1+gDexGe3BwsLm5pbWxs+aaNFN5nmracVUL8brMACIKIbTWGxvl/f0Du5dxQggArdXqL18u2Y373r1sxCXDOj87OwNAj49rpdKGVUopmZ4u9vXZHdw+BhFjcHAw0cGmGiZd29s7LTYyW0KMsZOTk8XF5cPDw5mZqYjRshRfSrm3t/f27XpwPjKSSSYHL85aah+FOh44y8srlco2Y0xK2bwTB6DOGCuXK8bg/PzjiKPeTiWltK11G2+llOd5vn8h3p3FHhE550tLryqVd47jWP7e3MTBtEfEWMypVLbL5YqUkfrh3G70QhKch6Uz66WU5fJWpbITi8Uu7R2t5oAxKIQolTZGRjKxmBOF8WqtYzFncrIQvMxJKYzBbtA5qJx6vVEqbQrBW1rC211zXXd3d3d6eiri5B8aGpqfT4dfEGyLdwk7Usr19bLruuG6jzSJGWMfPnxKJpOdvk73YNra5eHjx49XBIK3+w5jrNE4ef78rxv/fcA+xbULCbcN1+4+/crjb0iQEEKUb654u6A/+m9k/wI0kHgacbSCBwAAAABJRU5ErkJggg==" alt="банкнота"> в списке направлений означает, что среди подходящих программ есть варианты с образовательным кредитом с господдержкой. Галочка под списком оставит только такие программы. Оба фильтра можно включить одновременно.</li>
 <li><strong>Укажите баллы, если хотите сузить подборку.</strong> В разделе «Минимальные баллы по предметам» введите свои результаты или ожидаемые баллы. Например, при 70 по математике подойдут программы с минимумом до 70 включительно.
 <p>В поле «Сумма баллов для поступления» введите сумму за вступительные испытания и индивидуальные достижения (до 10 дополнительных баллов). При сумме 275 сайт покажет программы с известным проходным баллом за 2026 год до 275 включительно, начиная с самого высокого подходящего балла. Это ориентир для будущего поступления. В режиме «Только квоты» сайт сравнивает сумму с бюджетным баллом из карточки. Для конкретной квоты проходной балл может отличаться.</p><p>Чтобы посмотреть программы без ограничений по баллам, оставьте поля пустыми.</p></li>
@@ -2110,6 +2125,40 @@ function makeCompetitionFooter(first,common) {
   details.append(el('p','Учебные планы, ссылки и особенности поступления — в раскрывающихся строках программ.','score-notes'));
   return details;
 }
+function makeCompetitionProgramList(rows,allRows,common,multipleCodes) {
+  const programs=el('div','','competition-programs');
+  for (const row of rows) {
+    const entry=el('div','','competition-program');
+    const details=el('details','','program-disclosure');details.dataset.programId=row.cartId;
+    const summary=el('summary');
+    const name=el('span','','competition-program-name');
+    const ownDirections=directionEntries(row);
+    if (multipleCodes) {
+      name.append(el('span',[...new Set(ownDirections.map(([,label])=>label))].join('\n'),'competition-program-direction'));
+    }
+    const ownCodes=new Set(ownDirections.map(([code,label])=>label.match(/\d{2}\.\d{2}\.\d{2}/)?.[0] || code));
+    const originalTitle=String(row.fields[2] ?? '');
+    const prefixedTitle=originalTitle.match(/^\s*(\d{2}\.\d{2}\.\d{2})\s*[-–—]\s*(\S[\s\S]*)$/);
+    const displayTitle=prefixedTitle && ownCodes.has(prefixedTitle[1])?prefixedTitle[2]:originalTitle;
+    const title=el('span',displayTitle,'competition-program-title');
+    if (row.credit && !allRows.every(item=>item.credit)) {
+      const icon=el('img','','credit-icon');icon.src=CREDIT_ICON;
+      icon.alt='Образовательный кредит с господдержкой';icon.title=icon.alt;title.append(' ',icon);
+    }
+    name.append(title);
+    const chevron=el('span','','program-chevron');chevron.setAttribute('aria-hidden','true');
+    summary.append(el('span',String(allRows.indexOf(row)+1),'competition-program-number'),name,chevron);
+    details.append(summary);
+    const body=makeCard(row);
+    const cart=body.querySelector(':scope > .cart-choice');
+    if (cart) cart.remove();
+    removeCommonProgramContent(body,row,common);
+    details.append(body);entry.append(details);
+    if (cart) entry.append(cart);
+    programs.append(entry);
+  }
+  return programs;
+}
 function makeGroupedCard(group,context='results') {
   const allRows=competitionIndex.get(group.key) || group.rows;
   const first=allRows[0];
@@ -2177,41 +2226,28 @@ function makeGroupedCard(group,context='results') {
     makeFundingPoolPanel('paid',allRows,visibleRows,pools.paid),makeCompetitionCostPanel(first,common));
   card.append(panels);
   if (visibleRows.length<allRows.length) {
-    card.append(el('p',(context==='cart'?'В корзине выбрано ':'По фильтрам показано ')+visibleRows.length+' из '+allRows.length+
+    card.append(el('p',(context==='cart'?'В корзине выбрано ':'По поиску и фильтрам найдено ')+visibleRows.length+' из '+allRows.length+
       ' программ. Общие места указаны на всю соответствующую конкурсную группу.','competition-subset'));
   }
-  const programs=el('div','','competition-programs');
-  for (const row of visibleRows) {
-    const entry=el('div','','competition-program');
-    const details=el('details','','program-disclosure');details.dataset.programId=row.cartId;
-    const summary=el('summary');
-    const name=el('span','','competition-program-name');
-    const ownDirections=directionEntries(row);
-    if (multipleCodes) {
-      name.append(el('span',[...new Set(ownDirections.map(([,label])=>label))].join('\n'),'competition-program-direction'));
+  card.append(makeCompetitionProgramList(visibleRows,allRows,common,multipleCodes));
+  if (context==='results') {
+    const relatedIds=new Set([...pools.budget,...pools.paid]
+      .filter(pool=>pool.memberIds.some(id=>visibleSet.has(id)))
+      .flatMap(pool=>pool.memberIds));
+    const otherRows=allRows.filter(row=>!visibleSet.has(row.cartId) && relatedIds.has(row.cartId));
+    if (otherRows.length) {
+      const others=el('details','','competition-other-programs');
+      const summary=el('summary');
+      const chevron=el('span','','program-chevron');chevron.setAttribute('aria-hidden','true');
+      summary.append(el('span','Другие программы общего конкурса','competition-other-title'),
+        el('span',programCountLabel(otherRows.length),'competition-other-count'),chevron);
+      others.append(summary,
+        el('p','Эти программы входят в общий конкурс, но не соответствуют текущему поиску или фильтрам.','competition-other-help'),
+        makeCompetitionProgramList(otherRows,allRows,common,multipleCodes));
+      card.append(others);
     }
-    const ownCodes=new Set(ownDirections.map(([code,label])=>label.match(/\d{2}\.\d{2}\.\d{2}/)?.[0] || code));
-    const originalTitle=String(row.fields[2] ?? '');
-    const prefixedTitle=originalTitle.match(/^\s*(\d{2}\.\d{2}\.\d{2})\s*[-–—]\s*(\S[\s\S]*)$/);
-    const displayTitle=prefixedTitle && ownCodes.has(prefixedTitle[1])?prefixedTitle[2]:originalTitle;
-    const title=el('span',displayTitle,'competition-program-title');
-    if (row.credit && !allRows.every(item=>item.credit)) {
-      const icon=el('img','','credit-icon');icon.src=CREDIT_ICON;
-      icon.alt='Образовательный кредит с господдержкой';icon.title=icon.alt;title.append(' ',icon);
-    }
-    name.append(title);
-    const chevron=el('span','','program-chevron');chevron.setAttribute('aria-hidden','true');
-    summary.append(el('span',String(allRows.indexOf(row)+1),'competition-program-number'),name,chevron);
-    details.append(summary);
-    const body=makeCard(row);
-    const cart=body.querySelector(':scope > .cart-choice');
-    if (cart) cart.remove();
-    removeCommonProgramContent(body,row,common);
-    details.append(body);entry.append(details);
-    if (cart) entry.append(cart);
-    programs.append(entry);
   }
-  card.append(programs,makeCompetitionFooter(first,common));
+  card.append(makeCompetitionFooter(first,common));
   for (const note of new Set(allRows.map(row=>row.competitionNote).filter(Boolean))) card.append(el('p',note,'score-notes'));
   return card;
 }
@@ -2220,7 +2256,7 @@ function installCompetitionGuide() {
   if (!steps || document.getElementById('competition-guide')) return;
   const note=el('li');note.id='competition-guide';
   note.append(el('strong','Обратите внимание на конкурс. '));
-  note.append('Программы с общими местами объединены в карточку. В карточке общий конкурс означает единый набор на несколько программ; бюджетный фильтр отдельно учитывает места вне квот. Бюджетные и платные места показаны отдельно: общий конкурс может действовать только для одного из них. Откройте строку программы, чтобы увидеть её условия и ссылки. При фильтрации и выборе в корзину число общих мест остаётся числом на всю указанную группу.');
+  note.append('Программы с общими местами объединены в карточку. В карточке общий конкурс означает единый набор на несколько программ; бюджетный фильтр отдельно учитывает места вне квот. Бюджетные и платные места показаны отдельно: общий конкурс может действовать только для одного из них. Откройте строку программы, чтобы увидеть её условия и ссылки. Если часть программ не подходит под поиск или фильтры, они доступны в списке «Другие программы общего конкурса»; любую из них можно отдельно добавить в корзину. При фильтрации и выборе в корзину число общих мест остаётся числом на всю указанную группу.');
   steps.append(note);
 }
 
