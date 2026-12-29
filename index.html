@@ -1100,13 +1100,22 @@ h1 span{color:var(--ink)}
 @media(hover:hover){.competition-other-programs>summary:hover{background:var(--surface)}}
 @media(max-width:600px){.competition-other-programs>summary{gap:8px;padding:13px 11px;font-size:.82rem}.competition-other-count{padding:3px 6px;font-size:.69rem}.competition-other-help{padding:0 11px 12px}.competition-other-programs>.competition-programs{margin:0 7px 8px}}
 
-.hero-actions .mobile-workbook{display:none}@media screen and (max-width:900px){.hero-actions .mobile-workbook{display:inline-flex}}
+#ege-menu{position:relative}
+#ege-menu summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem;font-weight:650;color:var(--ink);white-space:nowrap}
+#ege-menu summary::-webkit-details-marker{display:none}
+#ege-menu summary::after{content:"";width:6px;height:6px;border:solid var(--brand-orange-dark);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#ege-menu[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.ege-subjects{position:absolute;z-index:2;right:0;top:calc(100% + 4px);width:max-content;max-width:calc(100vw - 24px);max-height:65vh;overflow:auto;background:white;border:1px solid #e6ddd5;border-radius:16px;padding:6px;box-shadow:0 10px 30px #32251a20}
+.header-links .ege-subjects a{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:0;border-radius:10px;color:var(--ink);font-weight:550}
+.header-links .ege-subjects a:hover,.header-links .ege-subjects a:focus-visible{background:#fff1e6}
+@media screen and (max-width:900px){.header-links{display:flex}.header-links>a{display:none}.header .nav{flex-wrap:wrap;row-gap:0}.header-links summary{font-size:.875rem}}
+@media screen and (max-width:380px){.header .nav{column-gap:5px}.header .brand{font-size:15px}.header #ege-menu summary{font-size:13px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#program-search">Перейти к подбору</a>
 <header class="header"><div class="wrap nav"><div class="brand" aria-label="Маков и Партнёры"><svg aria-hidden="true" viewBox="0 0 28 22" width="28" height="22"><path d="M2 3 L10 9 L14 4 L18 9 L26 3 L22 18 L6 18 Z" fill="none" stroke="#F55E12" stroke-width="2.2" stroke-linejoin="miter"/></svg><span>маков и партнёры</span></div>
-<nav class="header-links" aria-label="Разделы каталога"><a href="#filters">Подбор по ЕГЭ</a><a href="#results-title">Программы</a><a href="./rus-ege.html.html" target="_blank" rel="noopener">Решебник ЕГЭ по русскому языку</a><a href="./physics-ege.html" target="_blank" rel="noopener">Решебник ЕГЭ по физике</a><a href="./math-ege.html" target="_blank" rel="noopener">Решебник ЕГЭ по профильной математике</a><a href="./social-ege.html" target="_blank" rel="noopener">Решебник ЕГЭ по обществознанию</a></nav>
+<nav class="header-links" aria-label="Разделы каталога"><a href="#filters">Подбор по ЕГЭ</a><a href="#results-title">Программы</a><details id="ege-menu"><summary>Решебники ЕГЭ</summary><div class="ege-subjects"><a href="./rus-ege.html.html" target="_blank" rel="noopener">Русский язык</a><a href="./math-ege.html" target="_blank" rel="noopener">Профильная математика</a><a href="./physics-ege.html" target="_blank" rel="noopener">Физика</a><a href="./social-ege.html" target="_blank" rel="noopener">Обществознание</a></div></details></nav>
 
 </div></header>
 <main>
@@ -1116,7 +1125,7 @@ h1 span{color:var(--ink)}
 <p class="context">ПРИЁМНАЯ КАМПАНИЯ 2026</p>
 <h1 id="catalog-title">Подбор программ<br><span>по ЕГЭ</span></h1>
 <p class="hero-lead">Программы вузов, вступительные испытания, количество мест и стоимость обучения.</p>
-<div class="hero-actions"><a class="button-primary" href="#filters">К фильтрам <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><button type="button" id="guide-open" aria-haspopup="dialog" aria-controls="usage-guide">Инструкция использования</button><a class="mobile-workbook" href="./rus-ege.html.html" target="_blank" rel="noopener">Решебник ЕГЭ по русскому языку</a><a class="mobile-workbook" href="./physics-ege.html" target="_blank" rel="noopener">Решебник ЕГЭ по физике</a><a class="mobile-workbook" href="./math-ege.html" target="_blank" rel="noopener">Решебник ЕГЭ по профильной математике</a><a class="mobile-workbook" href="./social-ege.html" target="_blank" rel="noopener">Решебник ЕГЭ по обществознанию</a></div>
+<div class="hero-actions"><a class="button-primary" href="#filters">К фильтрам <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><button type="button" id="guide-open" aria-haspopup="dialog" aria-controls="usage-guide">Инструкция использования</button></div>
 </div>
 
 </div>
@@ -3781,6 +3790,23 @@ document.getElementById('cart-export-docx').addEventListener('click',exportCartT
   window.addEventListener('resize', schedule);
   if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(results);
   schedule();
+})();
+</script>
+<script>
+(() => {
+  const menu = document.getElementById('ege-menu');
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target) || event.target.closest('.ege-subjects a')) menu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+  menu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
 })();
 </script>
 </body></html>
