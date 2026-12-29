@@ -1111,11 +1111,19 @@ h1 span{color:var(--ink)}
 @media screen and (max-width:900px){.header-links{display:flex}.header-links>a{display:none}.header .nav{flex-wrap:wrap;row-gap:0}.header-links summary{font-size:.875rem}}
 @media screen and (max-width:380px){.header .nav{column-gap:5px}.header .brand{font-size:15px}.header #ege-menu summary{font-size:13px}}
 </style>
+
+<style id="ege-access-style">
+.ege-access-backdrop{position:fixed;inset:0;z-index:99999;background:rgba(16,25,20,.62);display:none;align-items:center;justify-content:center;padding:20px}
+.ege-access-backdrop.is-open{display:flex}
+.ege-access-panel{background:#fff;color:#26382d;width:min(100%,390px);border-radius:18px;padding:27px;box-shadow:0 20px 70px #0004;font:16px/1.5 system-ui,sans-serif}
+.ege-access-panel h2{margin:0 0 7px;font-size:23px}.ege-access-panel p{margin:0 0 18px;color:#526357}.ege-access-panel label{display:block;font-weight:600;margin-bottom:7px}
+.ege-access-panel input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #aeb8b0;border-radius:9px;font:inherit}.ege-access-actions{display:flex;gap:10px;margin-top:16px}.ege-access-actions button{flex:1;padding:11px;border:0;border-radius:9px;font:inherit;font-weight:650;cursor:pointer;background:#e8ede8;color:#26382d}.ege-access-actions button[type=submit]{background:#e96321;color:#fff}.ege-access-error{min-height:1.5em;color:#bd2929;font-size:14px;margin-top:8px}
+</style>
 </head>
 <body>
 <a class="skip" href="#program-search">Перейти к подбору</a>
 <header class="header"><div class="wrap nav"><div class="brand" aria-label="Маков и Партнёры"><svg aria-hidden="true" viewBox="0 0 28 22" width="28" height="22"><path d="M2 3 L10 9 L14 4 L18 9 L26 3 L22 18 L6 18 Z" fill="none" stroke="#F55E12" stroke-width="2.2" stroke-linejoin="miter"/></svg><span>маков и партнёры</span></div>
-<nav class="header-links" aria-label="Разделы каталога"><a href="#filters">Подбор по ЕГЭ</a><a href="#results-title">Программы</a><details id="ege-menu"><summary>Решебники ЕГЭ</summary><div class="ege-subjects"><a href="./rus-ege.html.html" target="_blank" rel="noopener">Русский язык</a><a href="./math-ege.html" target="_blank" rel="noopener">Профильная математика</a><a href="./physics-ege.html" target="_blank" rel="noopener">Физика</a><a href="./social-ege.html" target="_blank" rel="noopener">Обществознание</a></div></details></nav>
+<nav class="header-links" aria-label="Разделы каталога"><a href="#filters">Подбор по ЕГЭ</a><a href="#results-title">Программы</a><details id="ege-menu"><summary>Решебники ЕГЭ</summary><div class="ege-subjects"><a href="./rus-ege.html.html" target="_blank" rel="noopener">Русский язык</a><a href="./math-ege.html" target="_blank" rel="noopener">Профильная математика</a><a href="./physics-ege.html" target="_blank" rel="noopener">Физика</a><a href="./social-ege.html" target="_blank" rel="noopener">Обществознание</a><a href="./informatics-ege.html" target="_blank" rel="noopener">Информатика</a></div></details></nav>
 
 </div></header>
 <main>
@@ -3807,6 +3815,48 @@ document.getElementById('cart-export-docx').addEventListener('click',exportCartT
   menu.addEventListener('focusout', event => {
     if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
   });
+})();
+</script>
+
+<div class="ege-access-backdrop" id="ege-access" aria-hidden="true">
+  <div class="ege-access-panel" role="dialog" aria-modal="true" aria-labelledby="ege-access-title">
+    <h2 id="ege-access-title">Вход в тренажёр</h2>
+    <p id="ege-access-subject">Введите пароль, чтобы перейти к решебнику.</p>
+    <form id="ege-access-form">
+      <label for="ege-access-password">Пароль</label>
+      <input id="ege-access-password" type="password" autocomplete="off" required>
+      <div class="ege-access-error" id="ege-access-error" role="alert"></div>
+      <div class="ege-access-actions"><button type="button" id="ege-access-cancel">Отмена</button><button type="submit">Открыть</button></div>
+    </form>
+  </div>
+</div>
+<script id="ege-access-script">
+(() => {
+  const backdrop = document.getElementById('ege-access');
+  const form = document.getElementById('ege-access-form');
+  const pass = document.getElementById('ege-access-password');
+  const err = document.getElementById('ege-access-error');
+  const subject = document.getElementById('ege-access-subject');
+  let destination = null, previousFocus = null;
+  function close(){backdrop.classList.remove('is-open');backdrop.setAttribute('aria-hidden','true');destination=null;pass.value='';err.textContent='';previousFocus?.focus?.();}
+  document.querySelectorAll('#ege-menu .ege-subjects a').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      destination = link.href; previousFocus = link;
+      subject.textContent = 'Решебник: ' + link.textContent.trim();
+      backdrop.classList.add('is-open');backdrop.setAttribute('aria-hidden','false');
+      pass.value='';err.textContent='';pass.focus();
+    });
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if(pass.value !== '654321'){err.textContent='Неверный пароль';pass.select();return;}
+    const url = destination; close();
+    if(url) window.location.assign(url);
+  });
+  document.getElementById('ege-access-cancel').addEventListener('click', close);
+  backdrop.addEventListener('click', event => {if(event.target===backdrop)close();});
+  document.addEventListener('keydown', event => {if(event.key==='Escape' && backdrop.classList.contains('is-open'))close();});
 })();
 </script>
 </body></html>
